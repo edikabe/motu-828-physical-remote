@@ -6,6 +6,7 @@ import { ids } from './volume.js';
 
 const host = '127.0.0.1';
 const files = new Map([
+  ['/theme.js', '../docs/site/theme.js'],
   ['/prototype/', 'index.html'],
   ['/prototype/index.html', 'index.html'],
   ['/prototype/style.css', 'style.css'],

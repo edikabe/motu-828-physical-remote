@@ -5,7 +5,7 @@ out=${1:?Indiquer un dossier de destination neuf}
 three=prototype/node_modules/three
 mkdir "$out"
 mkdir "$out/prototype" "$out/three"
-cp docs/site/index.html docs/site/*.webp "$out/"
+cp docs/site/index.html docs/site/theme.js docs/site/*.webp "$out/"
 cp prototype/index.html prototype/style.css prototype/app.js prototype/model.js prototype/volume.js prototype/after-hours.mp3 "$out/prototype/"
 cp "$three/build/three.module.js" "$three/build/three.core.js" "$three/examples/jsm/geometries/RoundedBoxGeometry.js" "$three/LICENSE" "$out/three/"
 touch "$out/.nojekyll"

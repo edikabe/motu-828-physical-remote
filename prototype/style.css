@@ -6,6 +6,7 @@ body {
 }
 header, footer, h1, button, nav, nav span, .modes, form { display: flex; align-items: center; }
 header, footer { padding: 26px 3.2vw; justify-content: space-between; }
+.identity a { display: inline-block; font-size: 13px; color: inherit; margin-bottom: 5px; text-underline-offset: 3px; }
 h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: -.6px; gap: 12px; }
 h1 span { color: #656d6f; font-size: 14px; font-weight: 480; border-left: 1px solid #c5cbcb; padding-left: 16px; margin-left: 4px; letter-spacing: -.1px; }
 svg { height: 19px; width: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -52,10 +53,29 @@ h2 { margin: 0; font-size: 21px; }
 form { justify-content: flex-end; gap: 8px; padding-top: 8px; }
 form button:last-child { background: #222629; color: white; padding: 12px 20px; }
 form button:last-child:hover { background: #155249; }
+#theme { font-size: 13px; white-space: nowrap; border: 1px solid #87999966; }
+:root[data-theme=dark] { color-scheme: dark; color: #edf5f3; }
+[data-theme=dark] body { background: radial-gradient(ellipse at 48% 42%, #30464a, #172326 62%, #101618); }
+[data-theme=dark] :is(h1 span, .range, .modes button, #dimensions, .camera, #help) { color: #bbc9c9; }
+[data-theme=dark] h1 span { border-color: #526669; }
+[data-theme=dark] :is(.modes, #status, dialog, nav) { background: #243234; }
+[data-theme=dark] .modes button[aria-pressed=true] { background: #385254; color: #afffef; }
+[data-theme=dark] button:hover:not(.hit) { background-color: #ffffff19; }
+[data-theme=dark] button:focus-visible { outline-color: #71ffe7; }
+@media (max-width: 1120px) {
+  header { flex-wrap: wrap; gap: 8px; padding-block: 12px; }
+  .range { order: 1; }
+  .feedback { position: static; grid-row: 2; }
+  body { grid-template-rows: auto auto 1fr auto auto; }
+}
 @media (max-width: 660px) {
   h1 { font-size: 16px; gap: 7px; }
   .logo { width: 24px; }
-  h1 span, #live svg { display: none; }
+  .modes { order: 1; }
+  #theme { padding: 8px 10px; }
+  h1 { flex-wrap: wrap; }
+  h1 span { flex-basis: 100%; padding: 0; margin: 0; border: 0; font-size: 12px; }
+  #live svg { display: none; }
   header { padding: 16px 4vw; }
   .modes button { padding: 7px 10px; font-size: 12px; }
   footer { grid-template-columns: 1fr 1fr; gap: 16px; padding: 12px 6vw 18px; }
@@ -65,5 +85,5 @@ form button:last-child:hover { background: #155249; }
 }
 @media (max-height: 580px) {
   header, footer { padding-block: 5px; }
-  .feedback { top: 52px; }
+  .feedback { top: 64px; }
 }
