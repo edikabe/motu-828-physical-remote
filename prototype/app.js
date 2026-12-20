@@ -1,6 +1,8 @@
 import { createModel, variants, views } from './model.js';
-import { Remote, ids, outputs, displayDb, meterBar } from './volume.js';
+import { Remote, ids, meterBar } from './volume.js';
+import { diagonal, lang, levelText, t, translatePage } from './i18n.js';
 
+translatePage();
 const $ = id => document.getElementById(id);
 let audio = new Remote();
 let variant = new URLSearchParams(location.search).get('variant');
@@ -52,11 +54,11 @@ $('music').onclick = async () => {
       return meter;
     });
     music = { context, gain, meters };
-    $('music').textContent = '■ Arrêter';
+    $('music').textContent = t('stop');
     $('music').setAttribute('aria-pressed', 'true');
     await context.resume();
     const response = await fetch('./after-hours.mp3');
-    if (!response.ok) throw new Error('Musique indisponible');
+    if (!response.ok) throw new Error(t('musicError'));
     const buffer = await context.decodeAudioData(await response.arrayBuffer());
     if (music?.context !== context) return;
     const source = context.createBufferSource();
@@ -68,7 +70,7 @@ $('music').onclick = async () => {
   } catch {
     if (music?.context !== context) return;
     stopMusic();
-    $('music').textContent = 'Audio indisponible · Réessayer';
+    $('music').textContent = t('retry');
   }
 };
 
@@ -101,11 +103,11 @@ function update() {
   if (music) syncMusic();
   model.update({ output, db, mute, mono });
   updateMeter();
-  $('level').textContent = `${outputs[output]} : ${displayDb(db)} dB`;
-  const detail = db == null ? 'Volume inconnu · Vérifiez CueMix'
-    : session?.noModes ? 'Volume estimé · MUTE et MONO indisponibles' : 'Volume et modes estimés';
-  const simulation = music && !audio.musicGain ? 'Simulation · Sortie silencieuse' : 'Simulation interactive';
-  $('status').textContent = session ? session.message || `Connecté · ${detail}` : simulation;
+  $('level').textContent = levelText(output, db);
+  const detail = db == null ? t('unknown')
+    : session?.noModes ? t('noModes') : t('estimated');
+  const simulation = music && !audio.musicGain ? t('silent') : t('interactive');
+  $('status').textContent = session ? session.message || `${t('connected')} · ${detail}` : simulation;
   $('demo').setAttribute('aria-pressed', !session);
   $('live').setAttribute('aria-pressed', !!session);
   $('live').disabled = !!session?.sockets;
@@ -159,7 +161,7 @@ function disconnect(retry = false) {
     const remaining = deadline - Date.now();
     if (remaining <= 0) return connect();
     const seconds = Math.ceil(remaining / 1000);
-    session.message = `Déconnecté · Reconnexion dans ${seconds} s`;
+    session.message = `${t('reconnect')} ${seconds} s`;
     session.timer = setTimeout(countdown, remaining - (seconds - 1) * 1000);
     update();
   }
@@ -172,7 +174,7 @@ function connect() {
   clearTimeout(session?.timer);
   const commands = new WebSocket(`ws://${location.host}/ws`);
   const watch = new WebSocket(`ws://${location.host}/ws/watch`);
-  const current = { sockets: { commands, watch }, message: 'Connexion…', attempt: session?.attempt ?? 0 };
+  const current = { sockets: { commands, watch }, message: t('connecting'), attempt: session?.attempt ?? 0 };
   const output = audio.output;
   session = current;
   const fail = () => {
@@ -271,10 +273,10 @@ function changeVariant(step) {
   $('letter').textContent = variant;
   const { name, screen } = variants[variant];
   $('variant').textContent = name;
-  const size = screen.map(mm => mm.toLocaleString('fr-FR')).join(' × ');
+  const size = screen.map(mm => mm.toLocaleString(lang)).join(' × ');
   $('dimensions').textContent = variant === 'D'
-    ? `Waveshare AMOLED 1,91″ · ${size} mm · 536 × 240 px`
-    : `Écran cible · ${size} mm`;
+    ? `Waveshare AMOLED ${diagonal} · ${size} mm · 536 × 240 px`
+    : `${t('screen')} · ${size} mm`;
   audio.select(audio.output);
   model.layout(variant);
   update();
@@ -345,7 +347,7 @@ try {
     if (music && !document.hidden) updateMeter();
   }, 50);
 } catch (error) {
-  $('status').textContent = 'Affichage 3D impossible. Vérifiez la prise en charge de WebGL 2.';
+  $('status').textContent = t('webgl');
   $('live').disabled = true;
   throw error;
 }

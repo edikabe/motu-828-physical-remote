@@ -1,3 +1,4 @@
+import { diagonal, levelText, t } from './i18n.js';
 import * as T from 'three';
 import { RoundedBoxGeometry } from '../three/RoundedBoxGeometry.js';
 import { ids, outputs, displayDb } from './volume.js';
@@ -5,19 +6,19 @@ import { ids, outputs, displayDb } from './volume.js';
 // Quelle disposition permet de changer de sortie puis de régler le niveau d’une main ?
 // Zone active en mm ; une unité du modèle représente 10 mm.
 export const variants = {
-  A: { name: 'Studio', screen: [88.7, 16.8] },
-  B: { name: 'Accès direct', screen: [74.9, 16.8] },
-  C: { name: 'Compacte', screen: [65.4, 16.8] },
-  D: { name: 'Studio 1,91″', screen: [44.22, 19.8] },
+  A: { name: t('studio'), screen: [88.7, 16.8] },
+  B: { name: t('direct'), screen: [74.9, 16.8] },
+  C: { name: t('compact'), screen: [65.4, 16.8] },
+  D: { name: `${t('studio')} ${diagonal}`, screen: [44.22, 19.8] },
 };
 export const views = {
-  '3d': ['Vue 3D', .45, -.12],
-  top: ['Vue de dessus', .001, 0],
-  left: ['Trois-quarts gauche', .78, .58],
-  right: ['Trois-quarts droit', .78, -.58],
-  front: ['Vue de face', 1.02, 0],
-  rear: ['Vue arrière', 1.34, Math.PI],
-  bottom: ['Vue du dessous', 2.8, 0],
+  '3d': [t('3d'), .45, -.12],
+  top: [t('top'), .001, 0],
+  left: [t('left'), .78, .58],
+  right: [t('right'), .78, -.58],
+  front: [t('front'), 1.02, 0],
+  rear: [t('rear'), 1.34, Math.PI],
+  bottom: [t('bottom'), 2.8, 0],
 };
 const cyan = '#52f5df';
 const orange = '#ff912e';
@@ -260,11 +261,11 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
           el.disabled = enabled == null;
           if (el.disabled) {
             el.removeAttribute('aria-pressed');
-            el.title = `${label} indisponible`;
+            el.title = `${label} ${t('unavailable')}`;
             cap.material.color.setHex(0x383d43);
           } else {
             el.setAttribute('aria-pressed', enabled);
-            el.title = `${label} ${enabled ? 'actif' : 'inactif'}`;
+            el.title = `${label} ${t(enabled ? 'active' : 'inactive')}`;
             led = enabled ? orange : '#58ff88';
             c.shadowColor = led;
             c.shadowBlur = 17;
@@ -275,7 +276,8 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
         text(c, label, w / 2, h * .615, mode ? modeLabelSize : .205, active ? cyan : el.disabled ? '#acb1b8' : '#fff');
       }
     });
-    const name = id ? outputs[id] : label === '‹' ? 'Sortie précédente' : label === '›' ? 'Sortie suivante' : label;
+    const name = id ? `${t('output')} ${outputs[id]}`
+      : label === '‹' ? t('previousOutput') : label === '›' ? t('nextOutput') : label;
     const el = hit(name, x, y, .27, w, h, action);
     el.onpointerenter = () => { if (!el.disabled) { cap.material.color.setHex(0x545b62); render(); } };
     el.onpointerleave = () => { cap.material.color.setHex(0x383d43); render(); };
@@ -330,7 +332,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     cylinder(1.83, .062, .59, 0xd5d6d8);
     cylinder(1.775, .026, .633, 0xaaaaaa);
     plane(3.55, 3.55, x, y, .65, dial, 220);
-    const el = hit('Volume', x, y, .62, 3.86, 3.86, () => {});
+    const el = hit(t('volume'), x, y, .62, 3.86, 3.86, () => {});
     el.classList.add('dial');
     el.setAttribute('role', 'slider');
     el.setAttribute('aria-valuemin', '-100');
@@ -482,7 +484,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
       state = next;
       const dial = stage.querySelector('.dial');
       dial.disabled = state.db == null;
-      dial.setAttribute('aria-valuetext', `${outputs[state.output]} : ${displayDb(state.db)} dB`);
+      dial.setAttribute('aria-valuetext', levelText(state.output, state.db));
       if (dial.disabled) dial.removeAttribute('aria-valuenow');
       else dial.setAttribute('aria-valuenow', state.db);
       for (const draw of dynamic) draw();

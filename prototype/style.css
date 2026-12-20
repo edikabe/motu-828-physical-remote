@@ -53,7 +53,11 @@ h2 { margin: 0; font-size: 21px; }
 form { justify-content: flex-end; gap: 8px; padding-top: 8px; }
 form button:last-child { background: #222629; color: white; padding: 12px 20px; }
 form button:last-child:hover { background: #155249; }
-#theme { font-size: 13px; white-space: nowrap; border: 1px solid #87999966; }
+#language, #theme { font-size: 13px; white-space: nowrap; border: 1px solid #87999966; }
+#language { background: transparent; color: inherit; border-radius: 30px; padding: 9px; cursor: pointer; margin-left: auto; }
+#language + #theme { margin-left: 8px; }
+header { gap: 12px; }
+header:has(.modes:not([hidden])) #language { margin-left: 0; }
 :root[data-theme=dark] { color-scheme: dark; color: #edf5f3; }
 [data-theme=dark] body { background: radial-gradient(ellipse at 48% 42%, #30464a, #172326 62%, #101618); }
 [data-theme=dark] :is(h1 span, .range, .modes button, #dimensions, .camera, #help) { color: #bbc9c9; }
@@ -62,7 +66,7 @@ form button:last-child:hover { background: #155249; }
 [data-theme=dark] .modes button[aria-pressed=true] { background: #385254; color: #afffef; }
 [data-theme=dark] button:hover:not(.hit) { background-color: #ffffff19; }
 [data-theme=dark] button:focus-visible { outline-color: #71ffe7; }
-@media (max-width: 1120px) {
+@media (max-width: 1320px) {
   header { flex-wrap: wrap; gap: 8px; padding-block: 12px; }
   .range { order: 1; }
   .feedback { position: static; grid-row: 2; }
@@ -72,13 +76,17 @@ form button:last-child:hover { background: #155249; }
   h1 { font-size: 16px; gap: 7px; }
   .logo { width: 24px; }
   .modes { order: 1; }
-  #theme { padding: 8px 10px; }
+  #theme, #language { padding: 7px 8px; }
+  .identity { flex: 1 0 100%; }
+  #language { margin-left: 0; }
+  #language + #theme { margin-left: auto; }
   h1 { flex-wrap: wrap; }
   h1 span { flex-basis: 100%; padding: 0; margin: 0; border: 0; font-size: 12px; }
   #live svg { display: none; }
   header { padding: 16px 4vw; }
   .modes button { padding: 7px 10px; font-size: 12px; }
-  footer { grid-template-columns: 1fr 1fr; gap: 16px; padding: 12px 6vw 18px; }
+  footer { grid-template-columns: auto 1fr; gap: 12px 4px; padding: 12px 4vw 18px; }
+  .camera, #view { min-width: 0; max-width: 100%; }
   nav { grid-row: 1; grid-column: 1 / -1; justify-self: center; }
   footer > button, .camera { font-size: 13px; }
   .camera svg { display: none; }
