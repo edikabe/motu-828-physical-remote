@@ -2,16 +2,16 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import WebSocket, { WebSocketServer } from 'ws';
-import { ids } from './prototype/volume.js';
+import { ids } from './volume.js';
 
 const host = '127.0.0.1';
 const files = new Map([
-  ['/prototype/', 'prototype/index.html'],
-  ['/prototype/index.html', 'prototype/index.html'],
-  ['/prototype/style.css', 'prototype/style.css'],
-  ['/prototype/app.js', 'prototype/app.js'],
-  ['/prototype/model.js', 'prototype/model.js'],
-  ['/prototype/volume.js', 'prototype/volume.js'],
+  ['/prototype/', 'index.html'],
+  ['/prototype/index.html', 'index.html'],
+  ['/prototype/style.css', 'style.css'],
+  ['/prototype/app.js', 'app.js'],
+  ['/prototype/model.js', 'model.js'],
+  ['/prototype/volume.js', 'volume.js'],
   ['/three/three.module.js', 'node_modules/three/build/three.module.js'],
   ['/three/three.core.js', 'node_modules/three/build/three.core.js'],
   ['/three/RoundedBoxGeometry.js', 'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'],

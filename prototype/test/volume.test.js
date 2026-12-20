@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Remote, ids, displayDb } from '../prototype/volume.js';
+import { Remote, ids, displayDb } from '../volume.js';
 
 test('la simulation garde un volume borné et indépendant par sortie', () => {
   const volume = new Remote();

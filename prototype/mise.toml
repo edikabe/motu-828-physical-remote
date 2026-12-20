@@ -1,0 +1,3 @@
+[tasks."server:start"]
+description = "Lance le prototype 3D et son relais sur http://127.0.0.1:8281/prototype/ (Ctrl+C pour arrêter)"
+run = "npm start"

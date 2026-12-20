@@ -2,48 +2,15 @@
 
 **Prototype 3D à essayer.** La télécommande Three.js fonctionne en simulation et peut piloter le volume, MUTE et MONO de la MOTU 828 (modèle 2024) via [motu-828-remote-app](https://github.com/edikabe/motu-828-remote-app) en mode serveur. Les premiers essais sur la carte ont confirmé la réactivité des commandes et la synchronisation avec la GUI. Le micro-vumètre reste à valider.
 
-## Essayer le prototype
+Le dossier [`prototype/`](prototype/) contient la façade Three.js, le relais Node et leurs tests. Voir le [guide du prototype](prototype/README.md) pour l’installation, les commandes et les essais sur la carte.
 
-Avec Node.js 22 ou plus récent et un navigateur compatible WebGL 2 :
+Chaque sous-projet définit ses tâches dans son propre `mise.toml`. Le [workspace Mise](mise.toml) à la racine liste les dossiers dans `[monorepo].config_roots`. Depuis la racine :
 
 ```sh
-npm ci
-npm start
+npm --prefix prototype ci  # au premier lancement ou après modification des dépendances
+mise tasks --all           # lister les tâches du workspace
+mise run //prototype:server:start
 ```
-
-Ouvrir [http://127.0.0.1:8281/prototype/](http://127.0.0.1:8281/prototype/). **Simulation** est sélectionné à chaque chargement. Aucune connexion à la 828 dans ce mode. Les réglages simulés sont conservés par sortie entre les trois façades, mais pas après rechargement.
-
-| Façade | Disposition à comparer |
-| --- | --- |
-| [A · Studio](http://127.0.0.1:8281/prototype/?variant=A) | Molette centrale, sélection à gauche, modes à droite |
-| [B · Accès direct](http://127.0.0.1:8281/prototype/?variant=B) | Huit touches de sortie et molette à droite |
-| [C · Compacte](http://127.0.0.1:8281/prototype/?variant=C) | Format vertical, commandes sous la molette |
-
-- **← / →** : changer de façade. **Vue de dessus** : comparer l’encombrement et la position des touches.
-- **‹ / › sur le boîtier** ou **touches de la façade B** : sélectionner la sortie.
-- **↑ / ↓** : monter ou baisser de 1 dB. On peut aussi glisser la molette ou faire défiler au survol.
-- **MUTE** : couper ou rétablir le son de la sortie sélectionnée, sans toucher à son volume.
-- **MONO** : passer de stéréo à mono et inversement, uniquement sur **MONITORING** (`monitors12`), jamais sur MAIN OUT 1–2 (`line12`).
-
-**Micro-vumètre stéréo** : les deux traits à droite des dB indiquent l’activité gauche/droite de MONITORING ou du casque sélectionné. Animation fictive en simulation ; en mode réel, seules les mesures CueMix animent les barres. Elles restent éteintes sur les sorties ligne, non décodées, et en l’absence de données. Ce n’est pas une mesure calibrée ni une confirmation de MUTE.
-
-| LED de MUTE ou MONO | Signification |
-| --- | --- |
-| Éteinte | Bouton désactivé : fonction indisponible ou état inconnu |
-| Verte | Fonction disponible, inactive |
-| Orange | Fonction active ; son nom apparaît aussi sur l’écran |
-
-En mode réel, la LED peut s’éteindre pendant l’envoi. CueMix ne renvoie pas toujours ses propres écritures : après un envoi réussi, le serveur et le prototype utilisent la valeur demandée comme estimation. On peut donc rappuyer immédiatement. Les événements CueMix suivants corrigent cette valeur. **Une LED orange n’est pas une garantie matérielle que la sortie est coupée.**
-
-### Premier essai réel
-
-1. Retirer les casques et vérifier que le niveau d’écoute est faible. Démarrer le [serveur de la remote-app](#chemin-dune-commande) dans un autre terminal.
-2. Cliquer sur **MOTU réelle**, confirmer et vérifier que MONITORING affiche le niveau attendu. Si le volume est inconnu, la molette reste bloquée.
-3. Appuyer **une fois sur ↓** et vérifier dans CueMix que seule la sortie ciblée baisse de 1 dB. Baisser ensuite le niveau dans CueMix et vérifier que l’écran 3D suit.
-4. Tester MUTE à faible volume et contrôler le niveau avant de rétablir le son. Vérifier MONO sur MONITORING, puis son indisponibilité sur les autres sorties.
-5. Changer de sortie et vérifier qu’aucun réglage n’est écrit. En cas de coupure, contrôler le matériel avant de se reconnecter manuellement. Revenir à **Simulation** pour fermer la connexion.
-
-`npm test` vérifie le relais, les modes et la logique de volume avec des données de test, sans toucher à la carte.
 
 ## Vision
 
@@ -97,7 +64,7 @@ cargo run -- serve  # avec la configuration CueMix habituelle (MOTU_SERIAL ou MO
 - **Commande de volume** : `ws://127.0.0.1:8280/ws` accepte par exemple `{"id":1,"action":"adjust","output":"monitors12","db":-1}` pour baisser les moniteurs de 1 dB. `adjust` applique une variation entière non nulle ; `set` fixe une cible entière de −100 à 0 dB. La façade affichera −∞ pour la valeur numérique −100 dB, sans la confondre avec MUTE.
 - **Alternative REST** : `POST /volume/{output}` pour une variation et `PUT /volume/{output}` pour une cible, avec un corps JSON contenant `db`.
 
-Le serveur écoute uniquement sur `127.0.0.1:8280`, sans authentification, et refuse les requêtes avec un en-tête `Origin`. Une page web ne peut donc pas ouvrir directement les WebSockets. Le [relais local](server.js) sert la page sur `127.0.0.1:8281`, vérifie l’origine des WebSockets, interdit les écritures sur `/ws/watch`, `/ws/modes` et `/ws/meters` et limite `/ws` à ±1 dB par commande, MUTE sur les huit sorties et MONO sur MONITORING. Pour l’ESP32, définir un accès réseau authentifié et protégé avant tout essai Wi-Fi. **Ne pas exposer le port actuel sur le réseau.**
+Le serveur écoute uniquement sur `127.0.0.1:8280`, sans authentification, et refuse les requêtes avec un en-tête `Origin`. Une page web ne peut donc pas ouvrir directement les WebSockets. Le [relais local](prototype/server.js) sert la page sur `127.0.0.1:8281`, vérifie l’origine des WebSockets, interdit les écritures sur `/ws/watch`, `/ws/modes` et `/ws/meters` et limite `/ws` à ±1 dB par commande, MUTE sur les huit sorties et MONO sur MONITORING. Pour l’ESP32, définir un accès réseau authentifié et protégé avant tout essai Wi-Fi. **Ne pas exposer le port actuel sur le réseau.**
 
 ### Règles de sécurité communes au prototype et au firmware
 
