@@ -82,24 +82,15 @@ function updateMeter() {
     const bars = !session.message && valid ? pair.map(n => meterBar(n, db, meterCeiling)) : [];
     return model.meter(bars.map(b => b.height), bars.map(b => b.color));
   }
-  if (music) {
-    if (!audio.musicGain) return model.meter(null);
-    const levels = music.meters.map(meter => {
-      meter.getFloatTimeDomainData(samples);
-      let peak = 0;
-      for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
-      return Math.max(0, Math.min(100, 100 + 20 * Math.log10(peak) * 100 / 60));
-    });
-    if (audio.mode('mono')) levels[1] = levels[0];
-    return model.meter(levels);
-  }
-  if (!audio.musicGain) {
-    return model.meter(null);
-  }
-  const t = performance.now() / 1000;
-  const pulse = (100 + db) * (.72 + .18 * Math.sin(t * 7) + .09 * Math.sin(t * 17));
-  const left = Math.round(pulse);
-  model.meter([left, audio.mode('mono') ? left : Math.round(pulse * (.87 + .13 * Math.sin(t * 11)))]);
+  if (music?.context.state !== 'running' || !audio.musicGain) return model.meter(null);
+  const levels = music.meters.map(meter => {
+    meter.getFloatTimeDomainData(samples);
+    let peak = 0;
+    for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+    return Math.max(0, Math.min(100, 100 + 20 * Math.log10(peak) * 100 / 60));
+  });
+  if (audio.mode('mono')) levels[1] = levels[0];
+  return model.meter(levels);
 }
 
 function update() {
@@ -351,7 +342,7 @@ try {
   model = createModel($('stage'), select, turn, toggle);
   changeVariant(0);
   setInterval(() => {
-    if (!session && !document.hidden) updateMeter();
+    if (music && !document.hidden) updateMeter();
   }, 50);
 } catch (error) {
   $('status').textContent = 'Affichage 3D impossible. Vérifiez la prise en charge de WebGL 2.';
