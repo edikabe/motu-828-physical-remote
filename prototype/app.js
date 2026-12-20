@@ -5,6 +5,9 @@ const $ = id => document.getElementById(id);
 let audio = new Remote();
 let variant = new URLSearchParams(location.search).get('variant');
 if (!Object.hasOwn(variants, variant)) variant = 'A';
+const modeKey = 'motu828.mode';
+const outputKey = 'motu828.output';
+const retryDelay = attempt => [1000, 5000, 15_000][attempt] ?? 30_000;
 let session;
 let topView = false;
 
@@ -32,17 +35,26 @@ function update() {
   model.update({ output, db, mute, mono });
   updateMeter();
   $('level').textContent = `${outputs[output]} : ${displayDb(db)} dB`;
-  $('status').textContent = !session ? '' : session.message || (db == null
-    ? 'Volume inconnu · Vérifiez les deux canaux dans CueMix'
-    : session.noModes ? 'Volume estimé · MUTE et MONO indisponibles sur ce serveur' : 'Connecté · Volume et modes estimés');
+  const detail = db == null ? 'Volume inconnu · Vérifiez CueMix'
+    : session?.noModes ? 'Volume estimé · MUTE et MONO indisponibles' : 'Volume et modes estimés';
+  $('status').textContent = !session ? 'Simulation · Hors ligne' : session.message || `Connecté · ${detail}`;
   $('demo').setAttribute('aria-pressed', !session);
   $('live').setAttribute('aria-pressed', !!session);
   $('live').disabled = !!session?.sockets;
 }
 
+function remember(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Controls still work when the browser blocks storage.
+  }
+}
+
 function select(value) {
   const relative = typeof value === 'number';
   audio.select(relative ? ids[(ids.indexOf(audio.output) + value + ids.length) % ids.length] : value);
+  remember(outputKey, audio.output);
   update();
 }
 
@@ -58,24 +70,44 @@ function toggle(key) {
   update();
 }
 
-function disconnect(message) {
+function disconnect(retry = false) {
   if (!session) return;
   clearTimeout(session.timer);
   clearTimeout(session.meterTimer);
-  for (const socket of session.sockets ?? []) socket.close();
-  session = message ? { message } : null;
-  audio = new Remote(message ? () => {} : undefined);
-  update();
+  clearTimeout(session.modesRetry);
+  clearTimeout(session.metersRetry);
+  for (const socket of Object.values(session.sockets ?? {})) socket.close();
+  const output = audio.output;
+  audio = retry ? new Remote(() => {}) : new Remote();
+  audio.select(output);
+  if (!retry) {
+    session = null;
+    return update();
+  }
+
+  const deadline = Date.now() + retryDelay(session.attempt);
+  session = { attempt: session.attempt + 1 };
+  function countdown() {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return connect();
+    const seconds = Math.ceil(remaining / 1000);
+    session.message = `Déconnecté · Reconnexion dans ${seconds} s`;
+    session.timer = setTimeout(countdown, remaining - (seconds - 1) * 1000);
+    update();
+  }
+  countdown();
 }
 
 function connect() {
+  if (session?.sockets) return;
+  clearTimeout(session?.timer);
   const commands = new WebSocket(`ws://${location.host}/ws`);
   const watch = new WebSocket(`ws://${location.host}/ws/watch`);
-  const modes = new WebSocket(`ws://${location.host}/ws/modes`);
-  const meters = new WebSocket(`ws://${location.host}/ws/meters`);
-  const current = session = { sockets: [commands, watch, modes, meters], message: 'Connexion…' };
+  const current = { sockets: { commands, watch }, message: 'Connexion…', attempt: session?.attempt ?? 0 };
+  const output = audio.output;
+  session = current;
   const fail = () => {
-    if (session === current) disconnect('Déconnecté · Vérifiez le serveur puis cliquez sur « MOTU réelle »');
+    if (session === current) disconnect(true);
   };
   current.timer = setTimeout(fail, 6000);
   audio = new Remote(command => {
@@ -83,55 +115,84 @@ function connect() {
     current.timer = setTimeout(fail, 5000);
     commands.send(JSON.stringify(command));
   });
+  audio.select(output);
   update();
-  // Optional telemetry must never interrupt a command or keep stale bars lit.
-  const clearMeters = () => {
+
+  function ready() {
     if (session !== current) return;
-    current.meters = null;
-    updateMeter();
-  };
-  meters.onclose = clearMeters;
-  meters.onmessage = event => {
+    if (current.message && current.synced && commands.readyState === WebSocket.OPEN) {
+      clearTimeout(current.timer);
+      current.message = '';
+      current.attempt = 0;
+    }
+    update();
+  }
+  commands.onopen = ready;
+  commands.onclose = watch.onclose = fail;
+  watch.onmessage = event => {
     if (session !== current) return;
     try {
-      current.meters = JSON.parse(event.data);
+      audio.snapshot(JSON.parse(event.data));
     } catch {
-      return clearMeters();
+      return fail();
     }
-    clearTimeout(current.meterTimer);
-    current.meterTimer = setTimeout(clearMeters, 750);
-    updateMeter();
+    current.synced = true;
+    ready();
   };
-  for (const socket of [commands, watch, modes]) {
+  commands.onmessage = event => {
+    if (session !== current) return;
+    clearTimeout(current.timer);
+    try {
+      audio.reply(JSON.parse(event.data));
+    } catch {
+      return fail();
+    }
+    update();
+  };
+
+  // Optional feeds reconnect independently so a missing feed never interrupts volume.
+  function observe(feed, attempt = 0) {
+    if (session !== current) return;
+    const socket = new WebSocket(`ws://${location.host}/ws/${feed}`);
+    current.sockets[feed] = socket;
     socket.onclose = () => {
       if (session !== current) return;
-      if (socket !== modes) return fail();
-      // Older versions of remote-app can still control volume.
+      current[`${feed}Retry`] = setTimeout(() => observe(feed, attempt + 1), retryDelay(attempt));
+      if (feed === 'meters') return clearMeters();
       audio.modes = {};
       current.noModes = true;
       update();
     };
     socket.onmessage = event => {
       if (session !== current) return;
+      let data;
       try {
-        const data = JSON.parse(event.data);
-        if (socket === modes) {
-          if (!data || typeof data !== 'object' || Array.isArray(data)) return fail();
-          audio.modes = data;
-        } else if (socket === watch) {
-          if (current.message) clearTimeout(current.timer);
-          current.message = '';
-          audio.snapshot(data);
-        } else {
-          clearTimeout(current.timer);
-          audio.reply(data);
-        }
+        data = JSON.parse(event.data);
       } catch {
-        return fail();
+        if (feed === 'meters') return clearMeters();
+        return socket.close();
       }
-      update();
+      if (feed === 'meters') {
+        current.meters = data;
+        clearTimeout(current.meterTimer);
+        current.meterTimer = setTimeout(clearMeters, 750);
+        updateMeter();
+      } else {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return socket.close();
+        audio.modes = data;
+        current.noModes = false;
+        update();
+      }
+      attempt = 0;
     };
   }
+  function clearMeters() {
+    if (session !== current) return;
+    current.meters = null;
+    updateMeter();
+  }
+  observe('modes');
+  observe('meters');
 }
 
 function changeVariant(step) {
@@ -146,14 +207,13 @@ function changeVariant(step) {
 }
 
 $('help').onclick = () => $('guide').showModal();
-$('demo').onclick = () => disconnect();
-$('live').onclick = () => {
-  $('confirm').returnValue = '';
-  $('confirm').showModal();
-};
-$('confirm').onclose = () => {
-  if ($('confirm').returnValue === 'connect') connect();
-};
+function chooseMode(mode) {
+  remember(modeKey, mode);
+  if (mode === 'live') connect();
+  else disconnect();
+}
+$('demo').onclick = () => chooseMode('demo');
+$('live').onclick = () => chooseMode('live');
 $('previous').onclick = () => changeVariant(-1);
 $('next').onclick = () => changeVariant(1);
 $('view').onclick = () => {
@@ -169,6 +229,19 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') turn(-1);
 });
 window.addEventListener('pagehide', () => disconnect());
+window.addEventListener('pageshow', () => {
+  if (!model) return;
+  let mode, output;
+  try {
+    mode = localStorage.getItem(modeKey);
+    output = localStorage.getItem(outputKey);
+  } catch {
+    return;
+  }
+  if (ids.includes(output)) audio.select(output);
+  if (mode === 'live') connect();
+  else update();
+});
 
 let model;
 try {

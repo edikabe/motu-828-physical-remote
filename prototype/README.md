@@ -11,7 +11,7 @@ Depuis la racine du dépôt, la même tâche se lance avec `mise run //prototype
 
 La tâche lance uniquement le prototype et son relais Node au premier plan sur le port **8281**. Pour le redémarrer après une modification de [server.js](server.js), faire **Ctrl+C** puis relancer la même commande. Le serveur Rust (port **8280**) reste indépendant et n’est nécessaire qu’en mode réel.
 
-Ouvrir [http://127.0.0.1:8281/prototype/](http://127.0.0.1:8281/prototype/). **Simulation** est sélectionné à chaque chargement. Aucune connexion à la 828 dans ce mode. Les réglages simulés sont conservés par sortie entre les trois façades, mais pas après rechargement.
+Ouvrir [http://127.0.0.1:8281/prototype/](http://127.0.0.1:8281/prototype/). Le premier chargement se fait en **Simulation**, sans connexion à la 828. Si le stockage local est disponible, le navigateur mémorise le mode et la dernière sortie sélectionnée. La sélection est commune aux deux modes. La restaurer n’envoie aucune commande audio. **MOTU réelle** se connecte sans confirmation, y compris au rechargement. Les réglages simulés sont conservés par sortie entre les trois façades, mais pas après rechargement.
 
 | Façade | Disposition à comparer |
 | --- | --- |
@@ -38,9 +38,9 @@ En mode réel, la LED peut s’éteindre pendant l’envoi. CueMix ne renvoie pa
 ### Premier essai réel
 
 1. Retirer les casques et vérifier que le niveau d’écoute est faible. Démarrer le [serveur de la remote-app](../README.md#chemin-dune-commande) dans un autre terminal depuis la racine du dépôt.
-2. Cliquer sur **MOTU réelle**, confirmer et vérifier que MONITORING affiche le niveau attendu. Si le volume est inconnu, la molette reste bloquée.
+2. Cliquer sur **MOTU réelle**, attendre **Connecté** et vérifier que MONITORING affiche le niveau attendu. Si le volume est inconnu, la molette reste bloquée.
 3. Appuyer **une fois sur ↓** et vérifier dans CueMix que seule la sortie ciblée baisse de 1 dB. Baisser ensuite le niveau dans CueMix et vérifier que l’écran 3D suit.
 4. Tester MUTE à faible volume et contrôler le niveau avant de rétablir le son. Vérifier MONO sur MONITORING, puis son indisponibilité sur les autres sorties.
-5. Changer de sortie et vérifier qu’aucun réglage n’est écrit. En cas de coupure, contrôler le matériel avant de se reconnecter manuellement. Revenir à **Simulation** pour fermer la connexion.
+5. Changer de sortie et vérifier qu’aucun réglage n’est écrit. En cas de coupure, les commandes sont bloquées et les gestes en attente sont abandonnés. Un décompte indique la prochaine tentative de reconnexion sur la sortie sélectionnée : **1 s, 5 s, 15 s, puis 30 s** entre les essais suivants. Après synchronisation, le délai repart à 1 s pour la prochaine coupure. Cliquer sur **MOTU réelle** pour réessayer immédiatement ou sur **Simulation** pour fermer la connexion et annuler les tentatives.
 
 Depuis `prototype/`, `npm test` vérifie le relais, les modes et la logique de volume avec des données de test, sans toucher à la carte.
