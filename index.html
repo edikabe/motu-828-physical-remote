@@ -47,7 +47,15 @@
     figure { margin: 3rem 0 0 }
     .flow { display: flex; align-items: center; gap: .75rem; margin: 1.5rem 0; text-align: center }
     .flow div { display: grid; gap: .6rem; flex: 1.6 }
-    .flow b { flex: 1; background: var(--panel); padding: 1rem .5rem; border: 1px solid var(--line); border-radius: .8rem }
+    .flow button { font: inherit; font-weight: 700; color: inherit; cursor: pointer }
+    .flow button:hover, .flow button:focus-visible { border-color: var(--accent) }
+    .flow button em { display: block; color: var(--accent); font: 600 .85rem system-ui; margin-top: .5rem }
+    dialog { width: min(92%, 36rem); padding: clamp(1.25rem, 4vw, 2rem); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 1rem }
+    dialog::backdrop { background: #070e12aa }
+    dialog h2 { font-size: 1.65rem; margin-bottom: 1.25rem }
+    dialog form { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .95rem }
+    dialog button { font: inherit; color: #71ffe7; background: #172625; border: 0; border-radius: 2rem; padding: .6rem 1rem; cursor: pointer }
+    .flow b, .flow button { flex: 1; background: var(--panel); padding: 1rem .5rem; border: 1px solid var(--line); border-radius: .8rem }
     .flow .future { border: 1px dashed var(--accent) }
     .flow span { display: block; font-size: .85rem; font-weight: 450; color: var(--muted) }
     .flow i { color: var(--accent); font: 1.65rem system-ui }
@@ -59,7 +67,7 @@
       header { flex-wrap: wrap }
       nav { order: 1; width: 100%; flex-wrap: wrap }
       .flow { flex-direction: column; gap: .35rem }
-      .flow div, .flow b { width: 100%; max-width: 28rem }
+      .flow div, .flow b, .flow button { width: 100%; max-width: 28rem }
       .flow i { transform: rotate(90deg) }
     }
     @media (max-width: 720px) {
@@ -162,7 +170,7 @@
             <b class="future">Futur boîtier ESP32-S3<span>Ethernet sur USB-C<br>Relais sécurisé à créer</span></b>
           </div>
           <i aria-hidden="true">↔</i>
-          <b>828 Remote<span>Serveur Rust local</span></b>
+          <button type="button" aria-haspopup="dialog" aria-controls="remote-app" onclick="document.getElementById('remote-app').showModal()">828 Remote<span>Serveur Rust local</span><em>Voir le détail +</em></button>
           <i aria-hidden="true">↔</i>
           <b>CueMix 5<span>Sur l’ordinateur</span></b>
           <i aria-hidden="true">↔</i>
@@ -170,6 +178,18 @@
         </div>
         <figcaption>Les commandes vont vers la 828 ; les niveaux et les réglages reviennent vers l’écran. Le trajet en pointillés reste à réaliser. En mode terminal, 828 Remote dialogue directement avec CueMix 5, sans lancer le serveur.</figcaption>
       </figure>
+      <dialog id="remote-app" aria-labelledby="remote-title">
+        <small>828 Remote · Mode serveur</small>
+        <h2 id="remote-title">Que se passe-t-il quand on baisse le volume d’un cran ?</h2>
+        <p><strong>1. La molette envoie une consigne.</strong> Si PHONES #2 est sélectionné, le prototype local demande au serveur Rust de baisser ce casque de 1 dB. Il ne lui envoie pas de son.</p>
+        <p><strong>2. Le serveur vérifie le niveau.</strong> Il attend de connaître le volume des deux canaux dans CueMix 5. Si les niveaux diffèrent, il refuse le réglage pour préserver l’écart gauche-droite.</p>
+        <p><strong>3. CueMix reçoit le réglage.</strong> Si les deux canaux sont à −18 dB, le serveur demande −19 dB. L’écran affiche cette valeur estimée. Un envoi réussi ne confirme pas à lui seul le niveau réel de la 828.</p>
+        <p><strong>Et dans l’autre sens ?</strong> Si vous réglez le casque dans CueMix, le serveur transmet le nouveau volume au prototype par WebSocket. L’écran et l’arc lumineux suivent.</p>
+        <form method="dialog">
+          <a href="https://github.com/edikabe/motu-828-remote-app#serveur-rest-et-websocket-local-optionnel">Documentation du serveur ↗</a>
+          <button>Fermer</button>
+        </form>
+      </dialog>
     </section>
     <section class="progress" id="essais">
       <h2>Où en sont les essais ?</h2>
