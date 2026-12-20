@@ -5,41 +5,66 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MOTU 828 · Une télécommande de studio</title>
   <meta name="description" content="Quatre prototypes de télécommande de bureau pour la MOTU 828, des premiers essais avec CueMix au choix de l’écran AMOLED.">
+  <script>
+    const root = document.documentElement;
+    let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    try { theme = localStorage.getItem('motu.theme') || theme; } catch {}
+    root.dataset.theme = theme;
+  </script>
   <style>
+    :root { --bg: #f5f6f2; --ink: #172625; --muted: #465756; --accent: #096b61; --panel: #e6ebe7; --line: #cbd4ce; --glow: #cee7df }
+    :root[data-theme=dark] { color-scheme: dark; --bg: #101618; --ink: #edf5f3; --muted: #bbc9c9; --accent: #71ffe7; --panel: #243234; --line: #384748; --glow: #285950 }
+    #theme { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 2rem; padding: .45rem .9rem; cursor: pointer }
+    #theme:hover { border-color: var(--accent) }
     * { box-sizing: border-box }
-    body { margin: 0; background: #f5f6f2; color: #172625; font: 17px/1.55 system-ui, sans-serif }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, sans-serif }
     header, main, footer { width: min(1120px, 90%); margin: auto }
     header, footer, nav { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; font-size: .9rem }
     header, footer { padding: 1.6rem 0 }
     a { color: inherit; text-underline-offset: .25em }
-    a:hover { color: #00756c }
+    a:hover { color: var(--accent) }
     header b:before { content: ''; display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: #16d4b8; margin-right: .6rem }
-    section, footer { border-top: 1px solid #cbd4ce }
+    section, footer { border-top: 1px solid var(--line) }
     section { padding: clamp(2rem, 5vw, 4rem) 0 }
     h1, h2, h3 { line-height: 1.06; letter-spacing: -.045em; margin: 0 }
     h1 { font-size: clamp(2.6rem, 5.4vw, 4.8rem) }
     h2 { font-size: clamp(2rem, 4vw, 3.2rem); margin-bottom: 2rem }
     h3 { font-size: 1.4rem }
-    small { display: block; font-size: .78rem; font-weight: 650; color: #096b61; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1rem }
-    p { color: #465756; max-width: 56ch; margin: .85rem 0 }
+    small { display: block; font-size: .78rem; font-weight: 650; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1rem }
+    p { color: var(--muted); max-width: 56ch; margin: .85rem 0 }
     img { display: block; width: 100%; object-fit: contain }
     .pair, .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 2rem }
     .pair { align-items: center }
-    .hero { grid-template-columns: 45fr 55fr; background: radial-gradient(ellipse at 75% 55%, #cee7df, transparent 53%) }
+    .hero { grid-template-columns: 45fr 55fr; background: radial-gradient(ellipse at 75% 55%, var(--glow), transparent 53%) }
     .hero a { display: inline-block; background: #172625; color: #71ffe7; border-radius: 2rem; padding: .8rem 1.3rem; margin-top: 1rem; text-decoration: none; font-weight: 600 }
-    .grid img { height: clamp(220px, 29vw, 350px); background: #e6ebe7; border-radius: 1rem; padding: 1rem; margin-bottom: 1.3rem }
-    article span { font-size: .9rem; color: #096b61; font-variant-numeric: tabular-nums }
+    .grid img { height: clamp(220px, 29vw, 350px); background: var(--panel); border-radius: 1rem; padding: 1rem; margin-bottom: 1.3rem }
+    article span { font-size: .9rem; color: var(--accent); font-variant-numeric: tabular-nums }
     .details img { max-height: 240px }
     .details img + img { margin-top: 1rem }
     #logiciel img { border-radius: .8rem }
     #logiciel h3 { margin-top: 1.8rem }
-    #logiciel code, kbd { font: .9em monospace; background: #e4ebe6; padding: .1em .3em; border-radius: .25em }
+    #logiciel code, kbd { font: .9em monospace; background: var(--panel); padding: .1em .3em; border-radius: .25em }
+    figure { margin: 3rem 0 0 }
+    .flow { display: flex; align-items: center; gap: .75rem; margin: 1.5rem 0; text-align: center }
+    .flow div { display: grid; gap: .6rem; flex: 1.6 }
+    .flow b { flex: 1; background: var(--panel); padding: 1rem .5rem; border: 1px solid var(--line); border-radius: .8rem }
+    .flow .future { border: 1px dashed var(--accent) }
+    .flow span { display: block; font-size: .85rem; font-weight: 450; color: var(--muted) }
+    .flow i { color: var(--accent); font: 1.65rem system-ui }
+    figcaption { color: var(--muted); font-size: .95rem }
     .progress { background: #172625; color: #fff; padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: 1rem; margin-bottom: 3rem }
     .progress p { color: #d7e5df }
     .progress strong, .progress a { color: #71ffe7 }
+    @media (max-width: 900px) {
+      header { flex-wrap: wrap }
+      nav { order: 1; width: 100%; flex-wrap: wrap }
+      .flow { flex-direction: column; gap: .35rem }
+      .flow div, .flow b { width: 100%; max-width: 28rem }
+      .flow i { transform: rotate(90deg) }
+    }
     @media (max-width: 720px) {
       .pair, .grid { grid-template-columns: 1fr }
-      .hero { background: radial-gradient(ellipse at 50% 80%, #cee7df, transparent 48%) }
+      .hero { background: radial-gradient(ellipse at 50% 80%, var(--glow), transparent 48%) }
       header, nav, footer { gap: .8rem; flex-wrap: wrap }
       nav a:first-child { display: none }
       .grid img { height: 280px }
@@ -47,7 +72,19 @@
   </style>
 </head>
 <body>
-  <header><b>MOTU 828 / Remote</b><nav><a href="#prototypes">Prototypes</a><a href="#logiciel">Terminal et serveur</a><a href="#essais">Essais</a><a href="https://github.com/edikabe/motu-828-physical-remote">GitHub ↗</a></nav></header>
+  <header><b>MOTU 828 / Remote</b><nav><a href="#prototypes">Prototypes</a><a href="#logiciel">Terminal et serveur</a><a href="#schema">Schéma</a><a href="#essais">Essais</a><a href="https://github.com/edikabe/motu-828-physical-remote">GitHub ↗</a></nav>
+    <button id="theme" type="button" aria-pressed="false">◐ Mode sombre</button>
+  </header>
+  <script>
+    const toggle = document.getElementById('theme');
+    toggle.setAttribute('aria-pressed', theme === 'dark');
+    toggle.onclick = () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = theme;
+      toggle.setAttribute('aria-pressed', theme === 'dark');
+      try { localStorage.setItem('motu.theme', theme); } catch {}
+    };
+  </script>
   <main>
     <section class="pair hero">
       <div>
@@ -114,6 +151,22 @@
           <p>Le serveur écoute uniquement sur <code>127.0.0.1:8280</code>. La démo en ligne reste en simulation et ne contacte jamais la carte.</p>
         </div>
       </div>
+      <figure id="schema">
+        <h3>Le trajet d’une commande</h3>
+        <div class="flow">
+          <div>
+            <b>Prototype 3D local<span>Relais Node.js · WebSocket</span></b>
+            <b class="future">Futur boîtier ESP32-S3<span>Ethernet sur USB-C<br>Relais sécurisé à créer</span></b>
+          </div>
+          <i aria-hidden="true">↔</i>
+          <b>828 Remote<span>Serveur Rust local</span></b>
+          <i aria-hidden="true">↔</i>
+          <b>CueMix 5<span>Sur l’ordinateur</span></b>
+          <i aria-hidden="true">↔</i>
+          <b>MOTU 828<span>Interface audio</span></b>
+        </div>
+        <figcaption>Les commandes vont vers la 828 ; les niveaux et les réglages reviennent vers l’écran. Le trajet en pointillés reste à réaliser. En mode terminal, 828 Remote dialogue directement avec CueMix 5, sans lancer le serveur.</figcaption>
+      </figure>
     </section>
     <section class="progress" id="essais">
       <h2>Où en sont les essais ?</h2>
@@ -123,6 +176,6 @@
       <a href="https://github.com/edikabe/motu-828-physical-remote/tree/main/prototype">Lancer le prototype en local ↗</a>
     </section>
   </main>
-  <footer>Projet indépendant, non affilié à MOTU.<a href="https://github.com/edikabe/motu-828-physical-remote">Code source sur GitHub ↗</a></footer>
+  <footer><span>Conçu par <a href="https://github.com/edikabe"><strong>Edikabe</strong></a> · Projet indépendant, non affilié à MOTU.</span><a href="https://github.com/edikabe/motu-828-physical-remote">Code source sur GitHub ↗</a></footer>
 </body>
 </html>
