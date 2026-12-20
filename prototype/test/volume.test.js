@@ -2,6 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Remote, ids, displayDb, meterBar } from '../volume.js';
 
+test('la musique suit uniquement la sortie écoutée en simulation', () => {
+  const remote = new Remote();
+  for (const id of ids) {
+    remote.select(id);
+    remote.levels[id] = -20;
+    assert.equal(remote.musicGain, ['monitors12', 'headphones1', 'headphones2'].includes(id) ? .1 : 0);
+    remote.toggle('mute');
+    assert.equal(remote.musicGain, 0);
+  }
+  remote.select('monitors12');
+  remote.toggle('mute');
+  remote.levels.monitors12 = -100;
+  assert.equal(remote.musicGain, 0);
+  const live = new Remote(() => {});
+  live.snapshot({ monitors12: 0 });
+  assert.equal(live.musicGain, 0);
+});
+
 test('la simulation garde un volume borné et indépendant par sortie', () => {
   const volume = new Remote();
   for (const id of ids) {

@@ -10,6 +10,7 @@ const files = new Map([
   ['/prototype/index.html', 'index.html'],
   ['/prototype/style.css', 'style.css'],
   ['/prototype/app.js', 'app.js'],
+  ['/prototype/after-hours.mp3', 'after-hours.mp3'],
   ['/prototype/model.js', 'model.js'],
   ['/prototype/volume.js', 'volume.js'],
   ['/three/three.module.js', 'node_modules/three/build/three.module.js'],
@@ -77,7 +78,7 @@ export function startServer(port = 8281, upstreamPort = 8280) {
     try {
       const body = await readFile(new URL(file, import.meta.url));
       const type = file.endsWith('.html') ? 'text/html' : file.endsWith('.css') ? 'text/css' : 'text/javascript';
-      res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8` }).end(body);
+      res.writeHead(200, { 'Content-Type': file.endsWith('.mp3') ? 'audio/mpeg' : `${type}; charset=utf-8` }).end(body);
     } catch (error) {
       res.writeHead(error.code === 'ENOENT' ? 404 : 500).end();
     }

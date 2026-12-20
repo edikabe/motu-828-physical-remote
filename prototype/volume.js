@@ -19,13 +19,19 @@ export class Remote {
   constructor(send) {
     this.send = send;
     if (!send) {
-      this.levels = Object.fromEntries(ids.map((id, i) => [id, [-42, -55, -61, -48, -32, -70, -50, -65][i]]));
+      this.levels = Object.fromEntries(ids.map((id, i) => [id, [-18, -21, -24, -48, -32, -70, -50, -65][i]]));
       for (const id of ids) this.modes[id] = { mute: false, mono: id === 'monitors12' ? false : null };
     }
   }
 
   get db() {
     return this.rejected.has(this.output) ? null : this.levels[this.output];
+  }
+
+  get musicGain() {
+    if (this.send || !['monitors12', 'headphones1', 'headphones2'].includes(this.output)) return 0;
+    if (this.mode('mute') || this.db == null || this.db <= -100) return 0;
+    return 10 ** (this.db / 20);
   }
 
   select(output) {

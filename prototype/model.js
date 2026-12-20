@@ -1,9 +1,24 @@
 import * as T from 'three';
-import { RoundedBoxGeometry } from '/three/RoundedBoxGeometry.js';
+import { RoundedBoxGeometry } from '../three/RoundedBoxGeometry.js';
 import { ids, outputs, displayDb } from './volume.js';
 
 // Quelle disposition permet de changer de sortie puis de régler le niveau d’une main ?
-export const variants = { A: 'Studio', B: 'Accès direct', C: 'Compacte' };
+// Zone active en mm ; une unité du modèle représente 10 mm.
+export const variants = {
+  A: { name: 'Studio', screen: [88.7, 16.8] },
+  B: { name: 'Accès direct', screen: [74.9, 16.8] },
+  C: { name: 'Compacte', screen: [65.4, 16.8] },
+  D: { name: 'Studio 1,91″', screen: [44.22, 19.8] },
+};
+export const views = {
+  '3d': ['Vue 3D', .45, -.12],
+  top: ['Vue de dessus', .001, 0],
+  left: ['Trois-quarts gauche', .78, .58],
+  right: ['Trois-quarts droit', .78, -.58],
+  front: ['Vue de face', 1.02, 0],
+  rear: ['Vue arrière', 1.34, Math.PI],
+  bottom: ['Vue du dessous', 2.8, 0],
+};
 const cyan = '#52f5df';
 const orange = '#ff912e';
 const tau = Math.PI * 2;
@@ -104,6 +119,17 @@ function display(c, w, h, state) {
   rect(c, 0, 0, w, h, .16, reflection);
 }
 
+function waveshare(c, w, h, { output, db, mute, mono }) {
+  rect(c, 0, 0, w, h, .16, '#020506');
+  rect(c, .27, .31, .095, .095, .048, db == null ? '#788182' : cyan);
+  text(c, outputs[output], .5, .37, .28, '#eef5f7', 'left', 700);
+  if (mute) text(c, 'MUTE', 4.1, mono ? .24 : .37, .16, orange, 'right', 500);
+  if (mono) text(c, 'MONO', 4.1, mute ? .48 : .37, .16, orange, 'right', 500);
+  rect(c, .27, .655, 3.83, .012, 0, '#263538');
+  text(c, displayDb(db), 2.4, 1.34, 1.08, cyan, 'right', 600);
+  text(c, 'dB', 2.52, 1.53, .33, cyan, 'left', 500);
+}
+
 function arc(c, w, h, { db }) {
   c.translate(w / 2, h / 2);
   const angle = Math.PI * 1.5 / 48;
@@ -134,7 +160,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
   camera.up.set(0, 0, 1);
   const body = new T.Group();
   scene.add(body, new T.HemisphereLight(0xffffff, 0xa2acbe, 1.4));
-  for (const [x, y, z, intensity] of [[-5, 3, 6, 2.25], [5, -2, 3, .9]]) {
+  for (const [x, y, z, intensity] of [[-5, 3, 6, 2.25], [5, -2, 3, .9], [-3, 4, -6, 2.2]]) {
     const light = new T.DirectionalLight(0xffffff, intensity);
     light.position.set(x, y, z);
     scene.add(light);
@@ -142,12 +168,13 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
   const targets = [];
   const dynamic = [];
   const bars = [];
-  let width, height, knob, state, pitch = .45, yaw = -.12;
+  let width, height, state;
+  let [, pitch, yaw] = views['3d'];
 
-  function mesh(geometry, material, x, y, z, parent = body) {
+  function mesh(geometry, material, x, y, z) {
     const item = new T.Mesh(geometry, material);
     item.position.set(x, y, z);
-    parent.add(item);
+    body.add(item);
     return item;
   }
 
@@ -167,11 +194,11 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     return mesh(geometry, finish(color), x, y, z - depth - bevel);
   }
 
-  function plane(w, h, x, y, z, draw, parent = body, density) {
+  function plane(w, h, x, y, z, draw, density) {
     const map = paint(w, h, draw, density);
-    const item = mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }), x, y, z, parent);
+    const item = mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }), x, y, z);
     // Draw decals after their surfaces even when tilted away from the camera.
-    item.renderOrder = parent === body ? z : 2;
+    item.renderOrder = z;
     return item;
   }
 
@@ -193,7 +220,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     plane(w + pad * 2, h + pad * 2, x, y, z, c => {
       c.filter = `blur(${blur * 48}px)`;
       rect(c, pad, pad, w, h, r, `rgba(11,15,21,${opacity})`);
-    }, body, 48);
+    }, 48);
   }
 
   function hit(label, x, y, z, w, h, action) {
@@ -207,6 +234,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     return el;
   }
 
+  let modeLabelSize;
   function key(x, y, label, action, w = 1.52, h = 1.04, id) {
     const mode = label === 'MUTE' || label === 'MONO' ? label.toLowerCase() : null;
     if (mode) action = () => onToggle(mode);
@@ -244,7 +272,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
         }
         rect(c, w / 2 - .215, h * .245, .43, .087, .04, led);
         c.shadowBlur = 0;
-        text(c, label, w / 2, h * .615, .205, active ? cyan : el.disabled ? '#acb1b8' : '#fff');
+        text(c, label, w / 2, h * .615, mode ? modeLabelSize : .205, active ? cyan : el.disabled ? '#acb1b8' : '#fff');
       }
     });
     const name = id ? outputs[id] : label === '‹' ? 'Sortie précédente' : label === '›' ? 'Sortie suivante' : label;
@@ -253,16 +281,29 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     el.onpointerleave = () => { cap.material.color.setHex(0x383d43); render(); };
   }
 
-  function screen(x, y, w) {
-    slab(w, 1.74, .065, .18, x, y, .096, 0x090c0f, .033);
-    const glass = w - .06;
-    panel(glass, 1.68, x, y, .102, display);
-    for (const offset of meterOffsets) {
+  function screen(x, y, variant) {
+    const [w, h] = variants[variant].screen.map(mm => mm / 10);
+    const oled = variant === 'D';
+    const rim = oled ? .18 : .06;
+    slab(w + rim, h + rim, .065, oled ? .21 : .18, x, y, .096, 0x090c0f, .033);
+    panel(w, h, x, y, .102, oled ? waveshare : display);
+    const xs = oled ? [3.725, 3.955] : meterOffsets.map(offset => w - offset);
+    const barWidth = oled ? .15 : meterWidth, barHeight = oled ? .96 : meterHeight;
+    const bottom = oled ? h / 2 - 1.75 : -barHeight / 2;
+    for (const center of xs) {
+      const barX = x - w / 2 + center;
+      if (oled) {
+        const barY = y + bottom + barHeight / 2;
+        plane(barWidth, barHeight, barX, barY, .104, (c, w, h) => rect(c, 0, 0, w, h, .02, '#1a3030'));
+        plane(barWidth, barHeight, barX, barY, .108, (c, w, h) => {
+          for (let i = 1; i < 18; i++) rect(c, 0, i * h / 18, w, .01, 0, '#020506');
+        });
+      }
       // Scale only the two strips, not the screen texture or the illuminated dial.
-      const bar = plane(meterWidth, meterHeight, x + glass / 2 - offset, y - meterHeight / 2, .106,
+      const bar = plane(barWidth, barHeight, barX, y + bottom, .106,
         (c, w, h) => rect(c, 0, 0, w, h, .02, '#ffffff'));
       bar.material.color.set(cyan);
-      bar.geometry.translate(0, meterHeight / 2, 0);
+      bar.geometry.translate(0, barHeight / 2, 0);
       bar.scale.y = 0;
       bars.push(bar);
     }
@@ -288,11 +329,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     body.add(grooves);
     cylinder(1.83, .062, .59, 0xd5d6d8);
     cylinder(1.775, .026, .633, 0xaaaaaa);
-    plane(3.55, 3.55, x, y, .65, dial, body, 220);
-    knob = new T.Group();
-    body.add(knob);
-    knob.position.set(x, y, .661);
-    plane(.11, .38, 0, 1.45, 0, (c, w, h) => rect(c, 0, 0, w, h, .04, '#25292c'), knob);
+    plane(3.55, 3.55, x, y, .65, dial, 220);
     const el = hit('Volume', x, y, .62, 3.86, 3.86, () => {});
     el.classList.add('dial');
     el.setAttribute('role', 'slider');
@@ -332,30 +369,52 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
       if (item.isInstancedMesh) item.dispose();
     });
     body.clear();
-    [width, height] = { A: [10, 8.38], B: [14.9, 6.4], C: [7.4, 10.1] }[variant];
-    shadow(width, height, .65, .22, -.46, -1.44, .54, .31);
-    shadow(width - .13, height - .1, .58, .04, -.11, -1.42, .16, .54);
-    slab(width - .22, height - .22, .2, .54, 0, 0, -1.1, 0x17181a, .06);
+    [width, height] = { B: [14.9, 6.4], C: [7.4, 10.1] }[variant] ?? [10, 8.38];
+    shadow(width, height, .65, .22, -.46, -1.64, .54, .31);
+    shadow(width - .13, height - .1, .58, .04, -.11, -1.62, .16, .54);
+    for (const x of [-1, 1]) {
+      for (const y of [-1, 1]) {
+        const foot = mesh(new T.CylinderGeometry(.5, .47, .22, 64), finish(0x101113, 5),
+          x * (width / 2 - .95), y * (height / 2 - .95), -1.51);
+        foot.rotation.x = Math.PI / 2;
+      }
+    }
+    const usb = plane(1.2, .54, 0, height / 2 + .09, -.62, (c, w, h) => {
+      rect(c, 0, 0, w, h, h / 2, '#1b1d21');
+      rect(c, .08, .07, 1.04, .4, .2, '#adb2b8');
+      rect(c, .13, .11, .94, .32, .16, '#050608');
+      rect(c, .28, .23, .64, .08, .04, '#71767d');
+    });
+    usb.rotation.x = -Math.PI / 2;
+    slab(width - .22, height - .22, .2, .54, 0, 0, -1.1, 0x34373c, .06);
     slab(width, height, .9, .55, 0, 0, -.105, 0x31343a, .083);
     slab(width, height, .045, .55, 0, 0, 0, 0x62676c, .046);
     plane(width, height, 0, 0, .011, metal);
+    modeLabelSize = variant === 'D' ? .17 : .205;
     const prev = () => onSelect(-1), next = () => onSelect(1);
-    if (variant === 'A') {
-      screen(0, 2.76, 8.93);
-      encoder(0, -.95);
+    if (variant === 'A' || variant === 'D') {
+      screen(0, variant === 'D' ? 2.82 : 2.76, variant);
+      if (variant === 'D') {
+        plane(1.8, .65, -3.65, 2.82, .025, c => {
+          c.transform(1, 0, -.19, 1, .07, 0);
+          text(c, 'MOTU', .9, .215, .41, '#d7dcdf', 'center', 1000);
+          text(c, '8 2 8', .9, .54, .205, '#bdc4ca');
+        });
+      }
+      encoder(0, variant === 'D' ? -1.25 : -.95);
       for (const side of [-1, 1]) {
         plane(2, .4, side * 3.68, .68, .025, c => text(c, side < 0 ? 'O U T P U T' : 'M O D E', 1, .2, .171, '#d3d8de'));
       }
       key(-3.68, -.42, '‹', prev); key(-3.68, -1.92, '›', next);
       key(3.68, -.42, 'MUTE'); key(3.68, -1.92, 'MONO');
     } else if (variant === 'B') {
-      screen(-3.1, 1.73, 7.55);
+      screen(-3.1, 1.73, variant);
       encoder(4.21, 0);
       key(.03, -1.95, 'MONO', null, 1.26); key(-1.51, -1.95, 'MUTE', null, 1.26);
       const names = ['MON', 'HP 1', 'HP 2', '1–2', '3–4', '5–6', '7–8', '9–10'];
       ids.forEach((id, i) => key(-6.19 + i % 5 * 1.55, -.44 - Math.floor(i / 5) * 1.51, names[i], () => onSelect(id), 1.26, 1.04, id));
     } else {
-      screen(0, 3.66, 6.6);
+      screen(0, 3.66, variant);
       encoder(0, -.16);
       key(-2.51, -3.72, '‹', prev, 1.39); key(-.84, -3.72, '›', next, 1.39);
       key(.84, -3.72, 'MUTE', null, 1.39); key(2.51, -3.72, 'MONO', null, 1.39);
@@ -371,7 +430,12 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     const w = stage.clientWidth, h = stage.clientHeight;
     renderer.setSize(w, h);
     camera.aspect = w / h;
-    const distance = Math.max((height + 1.55) * 2.38, (width + 1.5) * 2.45 / camera.aspect);
+    const cos = Math.cos(yaw), sin = Math.sin(yaw), tilt = Math.cos(pitch);
+    const spanX = width * Math.abs(cos) + height * Math.abs(sin);
+    const spanY = height * Math.abs(cos) + width * Math.abs(sin);
+    const distance = Math.max((spanY * Math.abs(tilt) + 1.55 + 1.4 * Math.sin(pitch)) * 2.38,
+      (spanX + 1.5) * 2.45 / camera.aspect,
+      spanX * 2.25 / camera.aspect + spanY * Math.sin(pitch) / 2);
     const center = -1.35 * Math.sin(pitch);
     camera.position.set(0, center - Math.sin(pitch) * distance, Math.cos(pitch) * distance);
     camera.lookAt(0, center, -.33);
@@ -379,13 +443,14 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     body.rotation.z = yaw;
     render();
     for (const t of targets) {
+      t.el.style.display = tilt < 0 ? 'none' : '';
       const p = new T.Vector3(t.x, t.y, t.z).applyMatrix4(body.matrixWorld).project(camera);
       const depth = -new T.Vector3(t.x, t.y, t.z).applyMatrix4(body.matrixWorld).applyMatrix4(camera.matrixWorldInverse).z;
       const scale = h / (2 * Math.tan(camera.fov * Math.PI / 360) * depth);
       Object.assign(t.el.style, {
         left: `${(p.x + 1) * w / 2}px`, top: `${(1 - p.y) * h / 2}px`,
-        width: `${t.w * scale}px`, height: `${t.h * scale * Math.cos(pitch)}px`,
-        transform: `translate(-50%, -50%) rotate(${-yaw}rad)`,
+        width: `${t.w * scale}px`, height: `${t.h * scale}px`,
+        transform: `translate(-50%, -50%) matrix(${cos},${-sin * tilt},${sin},${cos * tilt},0,0)`,
       });
     }
   }
@@ -408,16 +473,13 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
       });
       if (changed) render();
     },
-    view(top) {
-      pitch = top ? .001 : .45;
-      yaw = top ? 0 : -.12;
+    view(id) {
+      [, pitch, yaw] = views[id];
       resize();
     },
     update(next) {
       if (state?.output === next.output && state.db === next.db && state.mute === next.mute && state.mono === next.mono) return;
       state = next;
-      knob.rotation.z = state.db == null ? 0 : -(state.db + 50) * Math.PI * 1.5 / 100;
-      knob.visible = state.db != null;
       const dial = stage.querySelector('.dial');
       dial.disabled = state.db == null;
       dial.setAttribute('aria-valuetext', `${outputs[state.output]} : ${displayDb(state.db)} dB`);

@@ -1,6 +1,10 @@
 # MOTU 828 — Télécommande physique de bureau
 
-**Prototype 3D à essayer.** La télécommande Three.js fonctionne en simulation et peut piloter le volume, MUTE et MONO de la MOTU 828 (modèle 2024) via [motu-828-remote-app](https://github.com/edikabe/motu-828-remote-app) en mode serveur. Les premiers essais sur la carte ont confirmé la réactivité des commandes et la synchronisation avec la GUI. Le micro-vumètre reste à valider.
+**[Comparer les quatre façades](https://edikabe.github.io/motu-828-physical-remote/) · [Essayer le Studio D en 3D](https://edikabe.github.io/motu-828-physical-remote/prototype/?variant=D)**
+
+GitHub Pages propose uniquement la simulation, sans connexion à la 828. La page et ses visuels sont dans [`docs/site/`](docs/site/). Après installation des dépendances du prototype, `sh docs/build-pages.sh /tmp/motu-pages` assemble le site dans un dossier neuf pour la branche `gh-pages`.
+
+**Prototype 3D local.** La télécommande Three.js fonctionne en simulation et peut piloter le volume, MUTE et MONO de la MOTU 828 (modèle 2024) via [motu-828-remote-app](https://github.com/edikabe/motu-828-remote-app) en mode serveur. Les premiers essais sur la carte ont confirmé la réactivité des commandes et la synchronisation avec la GUI. Le micro-vumètre reste à valider.
 
 Le dossier [`prototype/`](prototype/) contient la façade Three.js, le relais Node et leurs tests. Voir le [guide du prototype](prototype/README.md) pour l’installation, les commandes et les essais sur la carte.
 
@@ -83,6 +87,8 @@ Le serveur écoute uniquement sur `127.0.0.1:8280`, sans authentification, et re
 - [ ] **5 — Assemblage et essais en studio.** Imprimer les pièces définitives, monter, câbler et flasher la carte. Vérifier chaque commande sur la 828, le redémarrage du serveur, la perte du Wi-Fi et la remise sous tension sans saut de volume. Documenter le montage et les corrections.
 
 ## Matériel et livrables à préparer
+
+Voir la [présélection des écrans AMOLED et les essais Ethernet sur USB](docs/components.md).
 
 Liste de travail, **pas encore une liste d’achat**. Les références et quantités dépendront de la façade retenue.
 

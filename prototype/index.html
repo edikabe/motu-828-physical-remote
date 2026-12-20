@@ -6,7 +6,7 @@
   <title>MOTU 828 · Télécommande 3D</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
-  <script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+  <script type="importmap">{"imports":{"three":"../three/three.module.js"}}</script>
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -15,7 +15,7 @@
       <svg class="logo" viewBox="0 0 34 32" aria-hidden="true"><path d="M3 13v6M10 7v18M17 3v26M24 10v12M31 13v6"/></svg>
       MOTU 828 <span>Prototype 3D</span>
     </h1>
-    <div class="modes" aria-label="Mode de contrôle" role="group">
+    <div class="modes" hidden aria-label="Mode de contrôle" role="group">
       <button id="demo" aria-pressed="true"><i></i>Simulation</button>
       <button id="live" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 14l4-4M7 10l-2 2a5 5 0 0 0 7 7l2-2M17 14l2-2a5 5 0 0 0-7-7l-2 2"/></svg>MOTU réelle</button>
     </div>
@@ -23,7 +23,11 @@
   </header>
   <main id="stage" aria-label="Télécommande 3D"></main>
   <output id="level" class="sr-only"></output>
-  <div id="status" role="status"></div>
+  <div class="feedback">
+    <div id="status" role="status"></div>
+    <button id="music" hidden aria-pressed="false">▶ Jazz house</button>
+  </div>
+  <div id="dimensions" aria-live="polite"></div>
   <footer>
     <button id="help"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Commandes</button>
     <nav aria-label="Façade">
@@ -31,10 +35,11 @@
       <span aria-live="polite"><b id="letter"></b><strong id="variant"></strong></span>
       <button id="next" aria-label="Façade suivante"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
     </nav>
-    <button id="view"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>Vue de dessus</span></button>
+    <label class="camera"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><select id="view" aria-label="Angle de vue"></select></label>
   </footer>
   <dialog id="guide" aria-labelledby="guide-title">
     <h2 id="guide-title">Commandes</h2>
+    <p><b>Jazz house</b> · En simulation, écoutez la sortie sélectionnée : MONITORING ou PHONES #1 et #2. Les sorties ligne restent silencieuses. Commencez à faible niveau.</p>
     <p><b>Volume</b> · Glissez la molette vers le haut ou la droite pour augmenter, vers le bas ou la gauche pour diminuer. Le défilement au survol et les touches ↑ ↓ règlent aussi le volume.</p>
     <p><b>Sortie</b> · Utilisez les boutons ‹ et › sur la façade ou les touches d’accès direct du modèle B.</p>
     <p><b>Façade</b> · Comparez les modèles avec ← et →. Changer de vue ne modifie pas le son.</p>

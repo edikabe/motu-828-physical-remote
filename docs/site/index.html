@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOTU 828 · Une télécommande de studio</title>
+  <meta name="description" content="Quatre prototypes de télécommande de bureau pour la MOTU 828, des premiers essais avec CueMix au choix de l’écran AMOLED.">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f5f6f2; color: #172625; font: 17px/1.55 system-ui, sans-serif }
+    header, main, footer { width: min(1120px, 90%); margin: auto }
+    header, footer, nav { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; font-size: .9rem }
+    header, footer { padding: 1.6rem 0 }
+    a { color: inherit; text-underline-offset: .25em }
+    a:hover { color: #00756c }
+    header b:before { content: ''; display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: #16d4b8; margin-right: .6rem }
+    section, footer { border-top: 1px solid #cbd4ce }
+    section { padding: clamp(2rem, 5vw, 4rem) 0 }
+    h1, h2, h3 { line-height: 1.06; letter-spacing: -.045em; margin: 0 }
+    h1 { font-size: clamp(2.6rem, 5.4vw, 4.8rem) }
+    h2 { font-size: clamp(2rem, 4vw, 3.2rem); margin-bottom: 2rem }
+    h3 { font-size: 1.4rem }
+    small { display: block; font-size: .78rem; font-weight: 650; color: #096b61; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1rem }
+    p { color: #465756; max-width: 56ch; margin: .85rem 0 }
+    img { display: block; width: 100%; object-fit: contain }
+    .pair, .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 2rem }
+    .pair { align-items: center }
+    .hero { grid-template-columns: 45fr 55fr; background: radial-gradient(ellipse at 75% 55%, #cee7df, transparent 53%) }
+    .hero a { display: inline-block; background: #172625; color: #71ffe7; border-radius: 2rem; padding: .8rem 1.3rem; margin-top: 1rem; text-decoration: none; font-weight: 600 }
+    .grid img { height: clamp(220px, 29vw, 350px); background: #e6ebe7; border-radius: 1rem; padding: 1rem; margin-bottom: 1.3rem }
+    article span { font-size: .9rem; color: #096b61; font-variant-numeric: tabular-nums }
+    .details img { max-height: 240px }
+    .details img + img { margin-top: 1rem }
+    .progress { background: #172625; color: #fff; padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: 1rem; margin-bottom: 3rem }
+    .progress p { color: #d7e5df }
+    .progress strong, .progress a { color: #71ffe7 }
+    @media (max-width: 720px) {
+      .pair, .grid { grid-template-columns: 1fr }
+      .hero { background: radial-gradient(ellipse at 50% 80%, #cee7df, transparent 48%) }
+      header, nav, footer { gap: .8rem; flex-wrap: wrap }
+      nav a:first-child { display: none }
+      .grid img { height: 280px }
+    }
+  </style>
+</head>
+<body>
+  <header><b>MOTU 828 / Remote</b><nav><a href="#prototypes">Prototypes</a><a href="#essais">Essais</a><a href="https://github.com/edikabe/motu-828-physical-remote">GitHub ↗</a></nav></header>
+  <main>
+    <section class="pair hero">
+      <div>
+        <small>Projet indépendant · Prototype 3D</small>
+        <h1>Le volume à portée de main.</h1>
+        <p>Passer des moniteurs au casque, ajuster le niveau et couper le son sans quitter son mix des yeux. Une télécommande de bureau pour la MOTU 828 de 2024.</p>
+        <a href="prototype/?variant=D">Essayer le Studio D en 3D →</a>
+      </div>
+      <img src="3d.webp" width="1166" height="1020" style="height:auto" alt="Studio D en perspective : grande molette en métal, arc turquoise et écran noir au-dessus des commandes.">
+    </section>
+    <section id="prototypes">
+      <small>01 / Étude ergonomique</small>
+      <h2>Quatre façades à essayer</h2>
+      <p>Choisissez une maquette pour la manipuler en 3D. Lancez « Jazz house » pour écouter le volume, MUTE et MONO en simulation, sans interface audio.</p>
+      <div class="grid">
+        <article>
+          <a href="prototype/?variant=A" aria-label="Essayer la façade A en simulation"><img src="A.webp" alt="A vue de dessus, avec écran panoramique au-dessus de la molette centrale."></a>
+          <h3>A · Studio</h3>
+          <p>La main reste au centre. Deux flèches à gauche parcourent les huit sorties. MUTE et MONO sont à droite.</p>
+          <span>Écran cible · 88,7 × 16,8 mm</span>
+        </article>
+        <article>
+          <a href="prototype/?variant=B" aria-label="Essayer la façade B en simulation"><img src="B.webp" alt="B vue de dessus, huit touches réparties sur deux rangées à gauche de la molette."></a>
+          <h3>B · Accès direct</h3>
+          <p>Chaque sortie a sa touche. On passe directement au casque voulu, au prix d’un boîtier plus large.</p>
+          <span>Écran cible · 74,9 × 16,8 mm</span>
+        </article>
+        <article>
+          <a href="prototype/?variant=C" aria-label="Essayer la façade C en simulation"><img src="C.webp" alt="C vue de dessus, boîtier vertical avec quatre touches sous la molette."></a>
+          <h3>C · Compacte</h3>
+          <p>Les quatre boutons passent sous la molette pour prendre moins de place entre le clavier et la souris.</p>
+          <span>Écran cible · 65,4 × 16,8 mm</span>
+        </article>
+        <article>
+          <a href="prototype/?variant=D" aria-label="Essayer la façade D en simulation"><img src="D.webp" alt="D vue de dessus, écran AMOLED centré et logo déporté à gauche."></a>
+          <h3>D · Studio 1,91″</h3>
+          <p>La piste privilégiée reprend les gestes de A. L’écran Waveshare donne la priorité aux décibels et aux deux barres du vumètre.</p>
+          <span>AMOLED · 44,22 × 19,8 mm · 536 × 240 px</span>
+        </article>
+      </div>
+      <p>Rendus 3D à des échelles différentes. Les cotes indiquent la zone visible de l’écran, hors cadre.</p>
+    </section>
+    <section class="pair details">
+      <div>
+        <small>02 / Studio D</small>
+        <h2>Du dessin au boîtier</h2>
+        <p>Sur une façade de 100 × 83,8 mm, la molette sans butée ne porte aucun repère. L’arc lumineux indique le volume réglé pour la sortie sélectionnée, pas le niveau instantané du signal.</p>
+        <p>Quatre patins sont prévus pour maintenir le boîtier en place. L’objectif : un seul câble USB-C à l’arrière pour l’alimentation et le réseau Ethernet sur USB.</p>
+        <p>L’intégration de la carte ESP32-S3 et le passage du câble restent à vérifier avant impression.</p>
+      </div>
+      <div><img src="rear.webp" alt="Port USB-C centré sur la face arrière du modèle D."><img src="bottom.webp" alt="Dessous du modèle D avec un patin antidérapant à chaque angle."></div>
+    </section>
+    <section class="progress" id="essais">
+      <h2>Où en sont les essais ?</h2>
+      <p><strong>En simulation.</strong> Le prototype Three.js permet de changer de sortie, tourner la molette, tester MUTE et passer en mono sur les moniteurs.</p>
+      <p><strong>Sur la vraie 828.</strong> Les premiers essais via le serveur local et CueMix 5 ont confirmé la réactivité des commandes et la synchronisation du volume. Le vumètre reste une estimation à étalonner.</p>
+      <p><strong>Au banc, ensuite.</strong> Tester la liaison USB avec l’écran allumé, choisir l’encodeur, les boutons et les LED, puis vérifier leur implantation sur une façade à taille réelle.</p>
+      <a href="https://github.com/edikabe/motu-828-physical-remote/tree/main/prototype">Lancer le prototype en local ↗</a>
+    </section>
+  </main>
+  <footer>Projet indépendant, non affilié à MOTU.<a href="https://github.com/edikabe/motu-828-physical-remote">Code source sur GitHub ↗</a></footer>
+</body>
+</html>
