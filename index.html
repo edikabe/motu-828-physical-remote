@@ -31,6 +31,9 @@
     article span { font-size: .9rem; color: #096b61; font-variant-numeric: tabular-nums }
     .details img { max-height: 240px }
     .details img + img { margin-top: 1rem }
+    #logiciel img { border-radius: .8rem }
+    #logiciel h3 { margin-top: 1.8rem }
+    #logiciel code, kbd { font: .9em monospace; background: #e4ebe6; padding: .1em .3em; border-radius: .25em }
     .progress { background: #172625; color: #fff; padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: 1rem; margin-bottom: 3rem }
     .progress p { color: #d7e5df }
     .progress strong, .progress a { color: #71ffe7 }
@@ -44,7 +47,7 @@
   </style>
 </head>
 <body>
-  <header><b>MOTU 828 / Remote</b><nav><a href="#prototypes">Prototypes</a><a href="#essais">Essais</a><a href="https://github.com/edikabe/motu-828-physical-remote">GitHub ↗</a></nav></header>
+  <header><b>MOTU 828 / Remote</b><nav><a href="#prototypes">Prototypes</a><a href="#logiciel">Terminal et serveur</a><a href="#essais">Essais</a><a href="https://github.com/edikabe/motu-828-physical-remote">GitHub ↗</a></nav></header>
   <main>
     <section class="pair hero">
       <div>
@@ -96,6 +99,21 @@
         <p>L’intégration de la carte ESP32-S3 et le passage du câble restent à vérifier avant impression.</p>
       </div>
       <div><img src="rear.webp" alt="Port USB-C centré sur la face arrière du modèle D."><img src="bottom.webp" alt="Dessous du modèle D avec un patin antidérapant à chaque angle."></div>
+    </section>
+    <section id="logiciel">
+      <small>03 / 828 Remote</small>
+      <h2>Du terminal à la télécommande</h2>
+      <div class="pair">
+        <a href="terminal.webp" aria-label="Agrandir la capture de 828 Remote"><img src="terminal.webp" loading="lazy" alt="828 Remote dans le terminal : PHONES #2 à −18 dB, vumètres gauche et droit actifs, MUTE désactivé."></a>
+        <div>
+          <h3>Au clavier</h3>
+          <p>Pour régler la 828 sans quitter le terminal, lancez <a href="https://github.com/edikabe/motu-828-remote-app">828 Remote</a> avec CueMix 5 ouvert. L’application Rust affiche la sortie sélectionnée, son volume et les niveaux gauche et droit.</p>
+          <p><kbd>←</kbd> <kbd>→</kbd> changent de sortie, <kbd>↑</kbd> <kbd>↓</kbd> règlent le volume et <kbd>M</kbd> coupe ou rétablit le son. Sur la capture, le deuxième casque est réglé à −18 dB.</p>
+          <h3>Avec la molette du prototype local</h3>
+          <p>La même application lancée avec <code>cargo run -- serve</code> devient un <a href="https://github.com/edikabe/motu-828-remote-app#serveur-rest-et-websocket-local-optionnel">serveur REST et WebSocket</a>. Quand on tourne la molette, le relais local transmet la commande au serveur, qui pilote la 828 via CueMix 5. En retour, les changements de volume dans CueMix apparaissent sur la façade 3D.</p>
+          <p>Le serveur écoute uniquement sur <code>127.0.0.1:8280</code>. La démo en ligne reste en simulation et ne contacte jamais la carte.</p>
+        </div>
+      </div>
     </section>
     <section class="progress" id="essais">
       <h2>Où en sont les essais ?</h2>
