@@ -11,7 +11,7 @@ Depuis la racine du dépôt, la même tâche se lance avec `mise run //prototype
 
 La tâche lance uniquement le prototype et son relais Node au premier plan sur le port **8281**. Pour le redémarrer après une modification de [server.js](server.js), faire **Ctrl+C** puis relancer la même commande. Le serveur Rust (port **8280**) reste indépendant et n’est nécessaire qu’en mode réel.
 
-Ouvrir [http://127.0.0.1:8281/prototype/](http://127.0.0.1:8281/prototype/). Le premier chargement se fait en **Simulation**, sans connexion à la 828. Si le stockage local est disponible, le navigateur mémorise le mode et la dernière sortie sélectionnée. La sélection est commune aux deux modes. La restaurer n’envoie aucune commande audio. **MOTU réelle** se connecte sans confirmation, y compris au rechargement. Les réglages simulés sont conservés par sortie entre les trois façades, mais pas après rechargement.
+Ouvrir [http://127.0.0.1:8281/prototype/](http://127.0.0.1:8281/prototype/). Le premier chargement se fait en **Simulation**, sans connexion à la 828. Si le stockage local est disponible, le navigateur mémorise le mode, la dernière sortie sélectionnée et la vue choisie (3D ou dessus). La sélection est commune aux deux modes. La restaurer n’envoie aucune commande audio. **MOTU réelle** se connecte sans confirmation, y compris au rechargement. Les réglages simulés sont conservés par sortie entre les trois façades, mais pas après rechargement.
 
 | Façade | Disposition à comparer |
 | --- | --- |

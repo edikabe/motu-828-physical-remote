@@ -7,6 +7,7 @@ let variant = new URLSearchParams(location.search).get('variant');
 if (!Object.hasOwn(variants, variant)) variant = 'A';
 const modeKey = 'motu828.mode';
 const outputKey = 'motu828.output';
+const viewKey = 'motu828.view';
 const retryDelay = attempt => [1000, 5000, 15_000][attempt] ?? 30_000;
 let session;
 let topView = false;
@@ -216,10 +217,14 @@ $('demo').onclick = () => chooseMode('demo');
 $('live').onclick = () => chooseMode('live');
 $('previous').onclick = () => changeVariant(-1);
 $('next').onclick = () => changeVariant(1);
-$('view').onclick = () => {
-  topView = !topView;
+function setView(top) {
+  topView = top;
   model.view(topView);
   $('view').querySelector('span').textContent = topView ? 'Vue 3D' : 'Vue de dessus';
+}
+$('view').onclick = () => {
+  setView(!topView);
+  remember(viewKey, topView ? 'top' : '3d');
 };
 window.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || document.querySelector('dialog[open]')) return;
@@ -231,14 +236,16 @@ window.addEventListener('keydown', e => {
 window.addEventListener('pagehide', () => disconnect());
 window.addEventListener('pageshow', () => {
   if (!model) return;
-  let mode, output;
+  let mode, output, view;
   try {
     mode = localStorage.getItem(modeKey);
     output = localStorage.getItem(outputKey);
+    view = localStorage.getItem(viewKey);
   } catch {
     return;
   }
   if (ids.includes(output)) audio.select(output);
+  setView(view === 'top');
   if (mode === 'live') connect();
   else update();
 });
