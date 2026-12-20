@@ -260,7 +260,8 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     for (const offset of meterOffsets) {
       // Scale only the two strips, not the screen texture or the illuminated dial.
       const bar = plane(meterWidth, meterHeight, x + glass / 2 - offset, y - meterHeight / 2, .106,
-        (c, w, h) => rect(c, 0, 0, w, h, .02, cyan));
+        (c, w, h) => rect(c, 0, 0, w, h, .02, '#ffffff'));
+      bar.material.color.set(cyan);
       bar.geometry.translate(0, meterHeight / 2, 0);
       bar.scale.y = 0;
       bars.push(bar);
@@ -392,9 +393,14 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
   new ResizeObserver(resize).observe(stage);
   return {
     layout,
-    meter(levels) {
+    meter(levels, colors) {
       let changed = false;
       bars.forEach((bar, i) => {
+        const color = colors?.[i] ?? cyan;
+        if (!bar.material.color.equals(new T.Color(color))) {
+          bar.material.color.set(color);
+          changed = true;
+        }
         const height = (levels?.[i] ?? 0) / 100;
         if (height === bar.scale.y) return;
         bar.scale.y = height;

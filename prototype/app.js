@@ -1,5 +1,5 @@
 import { createModel, variants } from './model.js';
-import { Remote, ids, outputs, displayDb, estimatedOutputPercent } from './volume.js';
+import { Remote, ids, outputs, displayDb, meterBar } from './volume.js';
 
 const $ = id => document.getElementById(id);
 let audio = new Remote();
@@ -8,6 +8,8 @@ if (!Object.hasOwn(variants, variant)) variant = 'A';
 const modeKey = 'motu828.mode';
 const outputKey = 'motu828.output';
 const viewKey = 'motu828.view';
+const rangeKey = 'motu828.meterCeiling';
+let meterCeiling = 0;
 const retryDelay = attempt => [1000, 5000, 15_000][attempt] ?? 30_000;
 let session;
 let topView = false;
@@ -18,7 +20,8 @@ function updateMeter() {
     const pair = session.meters?.[output];
     const valid = Array.isArray(pair) && pair.length === 2 &&
       pair.every(n => Number.isInteger(n) && n >= 0 && n <= 100);
-    return model.meter(!session.message && valid ? pair.map(n => estimatedOutputPercent(n, db)) : null);
+    const bars = !session.message && valid ? pair.map(n => meterBar(n, db, meterCeiling)) : [];
+    return model.meter(bars.map(b => b.height), bars.map(b => b.color));
   }
   if (!['monitors12', 'headphones1', 'headphones2'].includes(output) || audio.mode('mute')) {
     return model.meter(null);
@@ -249,6 +252,17 @@ window.addEventListener('pageshow', () => {
   if (mode === 'live') connect();
   else update();
 });
+
+$('range').addEventListener('change', event => {
+  meterCeiling = Number(event.target.value);
+  remember(rangeKey, meterCeiling);
+  updateMeter();
+});
+try {
+  const stored = Number(localStorage.getItem(rangeKey));
+  if ([0, -10, -20, -30].includes(stored)) meterCeiling = stored;
+} catch {}
+$('range').value = meterCeiling;
 
 let model;
 try {

@@ -116,9 +116,18 @@ export class Remote {
 
 // Étalonné au 828 : le flux CueMix mesure avant le volume de sortie, 2 crans bruts par dB (linéaire de +6 à −24 dB).
 // L'ancrage absolu est approximatif (±1 dB) et le serveur quantifie à 0–100, soit ±1,3 dB par pas.
-export function estimatedOutputPercent(percent, db) {
-  if (db == null || percent === 0) return 0;
-  const raw = 254 - percent * 2.54;
-  const dbfs = Math.min(0, 10 - raw / 2) + db;
-  return Math.round(Math.max(0, Math.min(100, (dbfs + 60) / .6)));
+export function estimatedOutputDb(percent, db) {
+  if (db == null || percent === 0) return null;
+  return Math.min(0, 10 - (254 - percent * 2.54) / 2) + db;
+}
+
+// La barre est pleine au plafond choisi (0 à −30 dB). Seuils des vumètres usuels, à ajuster à l'oreille :
+// vert, puis orange à 18 dB sous le plafond, rouge à 6 dB sous le plafond.
+export function meterBar(percent, db, ceiling = 0) {
+  const level = estimatedOutputDb(percent, db);
+  if (level == null) return { height: 0, color: '#52f5df' };
+  return {
+    height: Math.round(Math.max(0, Math.min(100, (level + 60) * 100 / (60 + ceiling)))),
+    color: level > ceiling - 6 ? '#ff5148' : level > ceiling - 18 ? '#ffb02e' : '#52f5df'
+  };
 }
