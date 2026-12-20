@@ -129,6 +129,8 @@ function waveshare(c, w, h, { output, db, mute, mono }) {
   rect(c, .27, .655, 3.83, .012, 0, '#263538');
   text(c, displayDb(db), 2.4, 1.34, 1.08, cyan, 'right', 600);
   text(c, 'dB', 2.52, 1.53, .33, cyan, 'left', 500);
+  // Plus marqué que sur A : un reflet à 5 % ne se voit pas sur le noir pur de l’AMOLED.
+  rect(c, 0, 0, w, h, .16, gradient(c.createLinearGradient(0, 0, w, h), ['#ffffff26', '#ffffff00', '#ffffff12']));
 }
 
 function arc(c, w, h, { db }) {
