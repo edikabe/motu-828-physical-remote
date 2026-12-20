@@ -15,6 +15,9 @@ const files = new Map([
   ['/prototype/app.js', 'app.js'],
   ['/prototype/after-hours.mp3', 'after-hours.mp3'],
   ['/prototype/model.js', 'model.js'],
+  ['/prototype/fonts/bevan-latin-400-normal.woff2', 'fonts/bevan-latin-400-normal.woff2'],
+  ['/prototype/fonts/michroma-latin-400-normal.woff2', 'fonts/michroma-latin-400-normal.woff2'],
+  ['/prototype/palettes.js', 'palettes.js'],
   ['/prototype/volume.js', 'volume.js'],
   ['/three/three.module.js', 'node_modules/three/build/three.module.js'],
   ['/three/three.core.js', 'node_modules/three/build/three.core.js'],
@@ -81,7 +84,7 @@ export function startServer(port = 8281, upstreamPort = 8280) {
     try {
       const body = await readFile(new URL(file, import.meta.url));
       const type = file.endsWith('.html') ? 'text/html' : file.endsWith('.css') ? 'text/css' : 'text/javascript';
-      res.writeHead(200, { 'Content-Type': file.endsWith('.mp3') ? 'audio/mpeg' : `${type}; charset=utf-8` }).end(body);
+      res.writeHead(200, { 'Content-Type': file.endsWith('.mp3') ? 'audio/mpeg' : file.endsWith('.woff2') ? 'font/woff2' : `${type}; charset=utf-8` }).end(body);
     } catch (error) {
       res.writeHead(error.code === 'ENOENT' ? 404 : 500).end();
     }

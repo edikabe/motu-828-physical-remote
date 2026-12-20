@@ -13,6 +13,7 @@ const messages = {
   demo: ['Simulation', 'Simulation', 'Simulación', 'Simulation'],
   live: ['MOTU réelle', 'Live MOTU', 'MOTU real', 'Echte MOTU'],
   range: ['Vumètre plein à', 'Full scale at', 'Escala completa a', 'Vollausschlag bei'],
+  palette: ['Palette de couleurs', 'Color palette', 'Paleta de colores', 'Farbpalette'],
   language: ['Langue', 'Language', 'Idioma', 'Sprache'],
   stage: ['Télécommande 3D', '3D remote control', 'Mando a distancia 3D', '3D-Fernbedienung'],
   controls: ['Commandes', 'Controls', 'Controles', 'Bedienung'],

@@ -1,6 +1,7 @@
 import { diagonal, levelText, t } from './i18n.js';
 import * as T from 'three';
 import { RoundedBoxGeometry } from '../three/RoundedBoxGeometry.js';
+import { palettes } from './palettes.js';
 import { ids, outputs, displayDb } from './volume.js';
 
 // Quelle disposition permet de changer de sortie puis de régler le niveau d’une main ?
@@ -20,8 +21,7 @@ export const views = {
   rear: [t('rear'), 1.34, Math.PI],
   bottom: [t('bottom'), 2.8, 0],
 };
-const cyan = '#52f5df';
-const orange = '#ff912e';
+const pal = { ...palettes.mint };
 const tau = Math.PI * 2;
 
 function paint(w, h, draw, density = 144) {
@@ -44,9 +44,13 @@ function rect(c, x, y, w, h, r, color) {
   c.fill();
 }
 
-function text(c, value, x, y, size, color = '#eff3f6', align = 'center', weight = 600) {
+// Polices système proches de la façade MOTU (logo à empattements gras, « 828 » large) : aucune police à embarquer.
+const logoFont = "Bevan, Clarendon, Rockwell, 'Bookman Old Style', Georgia, serif";
+const wideFont = "Michroma, Eurostile, 'Arial Black', 'Helvetica Neue', Arial, sans-serif";
+
+function text(c, value, x, y, size, color = '#eff3f6', align = 'center', weight = 600, family = 'Arial, sans-serif') {
   c.fillStyle = color;
-  c.font = `${weight} ${size * 100}px Arial, sans-serif`;
+  c.font = `${weight} ${size * 100}px ${family}`;
   c.textAlign = align;
   c.textBaseline = 'middle';
   c.save();
@@ -61,7 +65,7 @@ function gradient(g, colors) {
 }
 
 function metal(c, w, h) {
-  const g = gradient(c.createLinearGradient(0, 0, w * .68, h), ['#555b62', '#40454c', '#34393e', '#272b30']);
+  const g = gradient(c.createLinearGradient(0, 0, w * .68, h), pal.plate);
   rect(c, 0, 0, w, h, .55, g);
   const image = c.getImageData(0, 0, c.canvas.width, c.canvas.height);
   for (let i = 0; i < image.data.length; i += 4) {
@@ -74,9 +78,7 @@ function metal(c, w, h) {
 function dial(c, w) {
   const r = w / 2;
   c.translate(r, r);
-  const shine = gradient(c.createConicGradient(-.86, 0, 0), [
-    '#e9e9e7', '#b3b6ba', '#84888f', '#c4c6c6', '#f4f4f3', '#aeafb1', '#80838a', '#b3b6b9', '#e9e9e7',
-  ]);
+  const shine = gradient(c.createConicGradient(-.86, 0, 0), pal.knob);
   rect(c, -r, -r, w, w, r, shine);
   for (let i = 1; i < 228; i++) {
     c.beginPath();
@@ -99,19 +101,18 @@ function display(c, w, h, state) {
   rect(c, 0, 0, w, h, .16, gradient(c.createLinearGradient(0, 0, 0, h), ['#181e24', '#080d12', '#091014']));
   c.save();
   if (compact) c.scale(.82, 1);
-  c.transform(1, 0, -.19, 1, .14, 0);
-  text(c, 'MOTU', 1.03, h * .41, .42, '#f4f5f6', 'center', 1000);
-  text(c, '8 2 8', 1.04, h * .66, .235, '#bdc4ca');
+  text(c, 'MOTU', 1.03, h * .41, .4, '#f4f5f6', 'center', 900, logoFont);
+  text(c, '828', 1.03, h * .68, .27, '#bdc4ca', 'center', 900, wideFont);
   c.restore();
   const divider = compact ? 1.67 : 2.04;
   rect(c, divider, .36, .013, h - .72, 0, '#394147');
   const active = [state.mute && 'MUTE', state.mono && 'MONO'].filter(Boolean).join('  ·  ');
-  text(c, active || `OUTPUT  0${ids.indexOf(output) + 1}`, divider + .33, h * .34, .18, active ? orange : cyan, 'left');
+  text(c, active || `OUTPUT  0${ids.indexOf(output) + 1}`, divider + .33, h * .34, .18, active ? pal.warn : pal.accent, 'left');
   text(c, outputs[output], divider + .31, h * .64, w < 7 ? .264 : compact ? .32 : .36, '#f3f8fa', 'left');
   c.shadowBlur = 16;
-  c.shadowColor = '#2cffe53b';
-  text(c, displayDb(db), w - 1.04, h * .53, w < 7 ? .69 : .92, cyan, 'right', 500);
-  text(c, 'dB', w - .96, h * .63, .26, cyan, 'left', 500);
+  c.shadowColor = pal.accent + '3b';
+  text(c, displayDb(db), w - 1.04, h * .53, w < 7 ? .58 : .76, pal.accent, 'right', 500);
+  text(c, 'dB', w - .96, h * .63, .26, pal.accent, 'left', 500);
   c.shadowBlur = 0;
   for (const offset of meterOffsets) {
     rect(c, w - offset - meterWidth / 2, (h - meterHeight) / 2, meterWidth, meterHeight, .02, '#243738');
@@ -122,13 +123,13 @@ function display(c, w, h, state) {
 
 function waveshare(c, w, h, { output, db, mute, mono }) {
   rect(c, 0, 0, w, h, .16, '#020506');
-  rect(c, .27, .31, .095, .095, .048, db == null ? '#788182' : cyan);
+  rect(c, .27, .31, .095, .095, .048, db == null ? '#788182' : pal.accent);
   text(c, outputs[output], .5, .37, .28, '#eef5f7', 'left', 700);
-  if (mute) text(c, 'MUTE', 4.1, mono ? .24 : .37, .16, orange, 'right', 500);
-  if (mono) text(c, 'MONO', 4.1, mute ? .48 : .37, .16, orange, 'right', 500);
+  if (mute) text(c, 'MUTE', 4.1, mono ? .24 : .37, .16, pal.warn, 'right', 500);
+  if (mono) text(c, 'MONO', 4.1, mute ? .48 : .37, .16, pal.warn, 'right', 500);
   rect(c, .27, .655, 3.83, .012, 0, '#263538');
-  text(c, displayDb(db), 2.4, 1.34, 1.08, cyan, 'right', 600);
-  text(c, 'dB', 2.52, 1.53, .33, cyan, 'left', 500);
+  text(c, displayDb(db), 2.4, 1.34, .88, pal.accent, 'right', 600);
+  text(c, 'dB', 2.52, 1.53, .33, pal.accent, 'left', 500);
   // Plus marqué que sur A : un reflet à 5 % ne se voit pas sur le noir pur de l’AMOLED.
   rect(c, 0, 0, w, h, .16, gradient(c.createLinearGradient(0, 0, w, h), ['#ffffff26', '#ffffff00', '#ffffff12']));
 }
@@ -141,17 +142,17 @@ function arc(c, w, h, { db }) {
     c.rotate((i - 24) * angle);
     const lit = db != null && i < Math.round((100 + db) * .49);
     if (lit) {
-      c.shadowColor = '#00ffe5';
+      c.shadowColor = pal.arc;
       c.shadowBlur = 15;
     }
-    rect(c, -.052, -2.35, .104, .235, .04, lit ? cyan : '#171d21');
+    rect(c, -.052, -2.35, .104, .235, .04, lit ? pal.arc : pal.arcOff);
     c.shadowBlur = 0;
-    if (i % 4 === 0) rect(c, -.012, -2.53, .024, .085, .01, '#a8afb4');
+    if (i % 4 === 0) rect(c, -.012, -2.53, .024, .085, .01, pal.label);
     c.restore();
   }
-  text(c, '−', -1.53, 1.93, .35);
-  text(c, '+', 1.53, 1.93, .32);
-  text(c, 'V O L U M E', 0, 2.38, .186, '#d7dbde');
+  text(c, '−', -1.53, 1.93, .35, pal.label);
+  text(c, '+', 1.53, 1.93, .32, pal.label);
+  text(c, 'V O L U M E', 0, 2.38, .186, pal.label);
 }
 
 export function createModel(stage, onSelect, onTurn, onToggle) {
@@ -171,7 +172,8 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
   const targets = [];
   const dynamic = [];
   const bars = [];
-  let width, height, state;
+  const caps = [];
+  let width, height, state, variantId;
   let [, pitch, yaw] = views['3d'];
 
   function mesh(geometry, material, x, y, z) {
@@ -243,7 +245,8 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     if (mode) action = () => onToggle(mode);
     shadow(w, h, .17, x + .03, y - .1, .022, .09, .85);
     slab(w, h, .036, .17, x, y, .06, 0x090b0d);
-    const cap = mesh(new RoundedBoxGeometry(w - .08, h - .08, .22, 4, .103), finish(0x383d43), x, y, .158);
+    const cap = mesh(new RoundedBoxGeometry(w - .08, h - .08, .22, 4, .103), finish(pal.cap), x, y, .158);
+    caps.push(cap);
     panel(w, h, x, y, .275, (c, w, h, s) => {
       const active = id && id === s.output;
       if (label === '‹' || label === '›') {
@@ -257,32 +260,32 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
         c.strokeStyle = '#eef1f3';
         c.stroke();
       } else {
-        let led = active ? cyan : '#191d21';
+        let led = active ? pal.accent : '#191d21';
         if (mode) {
           const enabled = s[mode];
           el.disabled = enabled == null;
           if (el.disabled) {
             el.removeAttribute('aria-pressed');
             el.title = `${label} ${t('unavailable')}`;
-            cap.material.color.setHex(0x383d43);
+            cap.material.color.setHex(pal.cap);
           } else {
             el.setAttribute('aria-pressed', enabled);
             el.title = `${label} ${t(enabled ? 'active' : 'inactive')}`;
-            led = enabled ? orange : '#58ff88';
+            led = enabled ? pal.warn : '#58ff88';
             c.shadowColor = led;
             c.shadowBlur = 17;
           }
         }
         rect(c, w / 2 - .215, h * .245, .43, .087, .04, led);
         c.shadowBlur = 0;
-        text(c, label, w / 2, h * .615, mode ? modeLabelSize : .205, active ? cyan : el.disabled ? '#acb1b8' : '#fff');
+        text(c, label, w / 2, h * .615, mode ? modeLabelSize : .205, active ? pal.accent : el.disabled ? '#acb1b8' : '#fff');
       }
     });
     const name = id ? `${t('output')} ${outputs[id]}`
       : label === '‹' ? t('previousOutput') : label === '›' ? t('nextOutput') : label;
     const el = hit(name, x, y, .27, w, h, action);
-    el.onpointerenter = () => { if (!el.disabled) { cap.material.color.setHex(0x545b62); render(); } };
-    el.onpointerleave = () => { cap.material.color.setHex(0x383d43); render(); };
+    el.onpointerenter = () => { if (!el.disabled) { cap.material.color.setHex(pal.hover); render(); } };
+    el.onpointerleave = () => { cap.material.color.setHex(pal.cap); render(); };
   }
 
   function screen(x, y, variant) {
@@ -306,7 +309,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
       // Scale only the two strips, not the screen texture or the illuminated dial.
       const bar = plane(barWidth, barHeight, barX, y + bottom, .106,
         (c, w, h) => rect(c, 0, 0, w, h, .02, '#ffffff'));
-      bar.material.color.set(cyan);
+      bar.material.color.set(pal.accent);
       bar.geometry.translate(0, barHeight / 2, 0);
       bar.scale.y = 0;
       bars.push(bar);
@@ -333,7 +336,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
     body.add(grooves);
     cylinder(1.83, .062, .59, 0xd5d6d8);
     cylinder(1.775, .026, .633, 0xaaaaaa);
-    plane(3.55, 3.55, x, y, .65, dial, 220);
+    body.userData.dial = plane(3.55, 3.55, x, y, .65, dial, 220);
     const el = hit(t('volume'), x, y, .62, 3.86, 3.86, () => {});
     el.classList.add('dial');
     el.setAttribute('role', 'slider');
@@ -363,9 +366,10 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
   }
 
   function layout(variant) {
+    variantId = variant;
     for (const { el } of targets) el.remove();
     state = null;
-    targets.length = dynamic.length = bars.length = 0;
+    targets.length = dynamic.length = bars.length = caps.length = 0;
     body.traverse(item => {
       item.geometry?.dispose();
       item.material?.map?.dispose();
@@ -390,24 +394,25 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
       rect(c, .28, .23, .64, .08, .04, '#71767d');
     });
     usb.rotation.x = -Math.PI / 2;
-    slab(width - .22, height - .22, .2, .54, 0, 0, -1.1, 0x34373c, .06);
-    slab(width, height, .9, .55, 0, 0, -.105, 0x31343a, .083);
-    slab(width, height, .045, .55, 0, 0, 0, 0x62676c, .046);
-    plane(width, height, 0, 0, .011, metal);
+    body.userData.shell = [
+      slab(width - .22, height - .22, .2, .54, 0, 0, -1.1, pal.body[0], .06),
+      slab(width, height, .9, .55, 0, 0, -.105, pal.body[1], .083),
+      slab(width, height, .045, .55, 0, 0, 0, pal.body[2], .046),
+    ];
+    body.userData.plate = plane(width, height, 0, 0, .011, metal);
     modeLabelSize = variant === 'D' ? .17 : .205;
     const prev = () => onSelect(-1), next = () => onSelect(1);
     if (variant === 'A' || variant === 'D') {
       screen(0, variant === 'D' ? 2.82 : 2.76, variant);
       if (variant === 'D') {
         plane(1.8, .65, -3.65, 2.82, .025, c => {
-          c.transform(1, 0, -.19, 1, .07, 0);
-          text(c, 'MOTU', .9, .215, .41, '#d7dcdf', 'center', 1000);
-          text(c, '8 2 8', .9, .54, .205, '#bdc4ca');
+          text(c, 'MOTU', .9, .215, .4, pal.label, 'center', 900, logoFont);
+          text(c, '828', .9, .55, .27, pal.sub, 'center', 900, wideFont);
         });
       }
       encoder(0, variant === 'D' ? -1.25 : -.95);
       for (const side of [-1, 1]) {
-        plane(2, .4, side * 3.68, .68, .025, c => text(c, side < 0 ? 'O U T P U T' : 'M O D E', 1, .2, .171, '#d3d8de'));
+        plane(2, .4, side * 3.68, .68, .025, c => text(c, side < 0 ? 'O U T P U T' : 'M O D E', 1, .2, .171, pal.label));
       }
       key(-3.68, -.42, '‹', prev); key(-3.68, -1.92, '›', next);
       key(3.68, -.42, 'MUTE'); key(3.68, -1.92, 'MONO');
@@ -460,12 +465,12 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
   }
 
   new ResizeObserver(resize).observe(stage);
-  return {
+  const api = {
     layout,
     meter(levels, colors) {
       let changed = false;
       bars.forEach((bar, i) => {
-        const color = colors?.[i] ?? cyan;
+        const color = colors?.[i] ?? pal.accent;
         if (!bar.material.color.equals(new T.Color(color))) {
           bar.material.color.set(color);
           changed = true;
@@ -476,6 +481,13 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
         changed = true;
       });
       if (changed) render();
+    },
+    palette(id) {
+      Object.assign(pal, palettes[id]);
+      if (!variantId) return;
+      const saved = state;
+      layout(variantId);
+      if (saved) api.update(saved);
     },
     view(id) {
       [, pitch, yaw] = views[id];
@@ -493,4 +505,5 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
       render();
     },
   };
+  return api;
 }

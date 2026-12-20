@@ -24,7 +24,7 @@
       <button id="demo" aria-pressed="true"><i></i><span data-i18n="demo">Simulation</span></button>
       <button id="live" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 14l4-4M7 10l-2 2a5 5 0 0 0 7 7l2-2M17 14l2-2a5 5 0 0 0-7-7l-2 2"/></svg><span data-i18n="live">MOTU réelle</span></button>
     </div>
-    <label class="range"><span data-i18n="range">Vumètre plein à</span> <input id="range" type="range" min="-40" max="0" step="1" value="0"><output id="range-value">0 dB</output></label>
+    <select id="palette" data-aria="palette" aria-label="Palette"></select>
     <select id="language" data-aria="language" aria-label="Langue"></select>
     <button id="theme" type="button">☾ Mode sombre</button>
   </header>
@@ -36,7 +36,10 @@
   </div>
   <div id="dimensions" aria-live="polite"></div>
   <footer>
-    <button id="help"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg><span data-i18n="controls">Commandes</span></button>
+    <div class="tools">
+      <button id="help"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg><span data-i18n="controls">Commandes</span></button>
+      <label class="range"><span data-i18n="range">Vumètre plein à</span> <input id="range" type="range" min="-40" max="0" step="1" value="0"><output id="range-value">0 dB</output></label>
+    </div>
     <nav data-aria="panel" aria-label="Façade">
       <button id="previous" data-aria="previous" aria-label="Façade précédente"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
       <span aria-live="polite"><b id="letter"></b><strong id="variant"></strong></span>

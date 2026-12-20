@@ -1,3 +1,4 @@
+import { palettes } from './palettes.js';
 import { createModel, variants, views } from './model.js';
 import { Remote, ids, meterBar } from './volume.js';
 import { diagonal, lang, levelText, t, translatePage } from './i18n.js';
@@ -340,9 +341,32 @@ $('range').value = meterCeiling;
 $('range-value').textContent = `${meterCeiling} dB`.replace('-', '−');
 
 let model;
+await Promise.all(['Bevan', 'Michroma'].map(f => document.fonts.load(`900 20px ${f}`))).catch(() => {});
 try {
   model = createModel($('stage'), select, turn, toggle);
   changeVariant(0);
+  const picker = $('palette');
+  picker.innerHTML = Object.entries(palettes).map(([id, p]) => `<option value="${id}">${p.name[lang]}</option>`).join('');
+  const setPalette = id => {
+    const p = palettes[id] ?? palettes.mint;
+    picker.value = id in palettes ? id : 'mint';
+    const style = document.documentElement.style;
+    style.setProperty('--accent', p.accent);
+    style.setProperty('--ui', p.ui);
+    style.setProperty('--chip', p.chip);
+    style.setProperty('--ink', p.ink);
+    p.bg.forEach((c, i) => style.setProperty(`--bg${i + 1}`, c));
+    p.bgDark.forEach((c, i) => style.setProperty(`--dk${i + 1}`, c));
+    style.setProperty('--panel', p.panel);
+    style.setProperty('--panel-on', p.panelOn);
+    style.setProperty('--nav', p.nav);
+    model.palette(picker.value);
+  };
+  picker.onchange = () => {
+    setPalette(picker.value);
+    try { localStorage.setItem('motu.palette', picker.value); } catch {}
+  };
+  try { setPalette(localStorage.getItem('motu.palette')); } catch { setPalette('mint'); }
   setInterval(() => {
     if (music && !document.hidden) updateMeter();
   }, 50);
