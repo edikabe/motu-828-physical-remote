@@ -8,11 +8,29 @@ if (!Object.hasOwn(variants, variant)) variant = 'A';
 let session;
 let topView = false;
 
+function updateMeter() {
+  const { output, db } = audio;
+  if (session) {
+    const pair = session.meters?.[output];
+    const valid = Array.isArray(pair) && pair.length === 2 &&
+      pair.every(n => Number.isInteger(n) && n >= 0 && n <= 100);
+    return model.meter(!session.message && valid ? pair : null);
+  }
+  if (!['monitors12', 'headphones1', 'headphones2'].includes(output) || audio.mode('mute')) {
+    return model.meter(null);
+  }
+  const t = performance.now() / 1000;
+  const pulse = (100 + db) * (.72 + .18 * Math.sin(t * 7) + .09 * Math.sin(t * 17));
+  const left = Math.round(pulse);
+  model.meter([left, audio.mode('mono') ? left : Math.round(pulse * (.87 + .13 * Math.sin(t * 11)))]);
+}
+
 function update() {
   const { output, db } = audio;
   const mute = session?.message ? null : audio.mode('mute');
   const mono = session?.message ? null : audio.mode('mono');
   model.update({ output, db, mute, mono });
+  updateMeter();
   $('level').textContent = `${outputs[output]} : ${displayDb(db)} dB`;
   $('status').textContent = !session ? '' : session.message || (db == null
     ? 'Volume inconnu · Vérifiez les deux canaux dans CueMix'
@@ -43,6 +61,7 @@ function toggle(key) {
 function disconnect(message) {
   if (!session) return;
   clearTimeout(session.timer);
+  clearTimeout(session.meterTimer);
   for (const socket of session.sockets ?? []) socket.close();
   session = message ? { message } : null;
   audio = new Remote(message ? () => {} : undefined);
@@ -53,7 +72,8 @@ function connect() {
   const commands = new WebSocket(`ws://${location.host}/ws`);
   const watch = new WebSocket(`ws://${location.host}/ws/watch`);
   const modes = new WebSocket(`ws://${location.host}/ws/modes`);
-  const current = session = { sockets: [commands, watch, modes], message: 'Connexion…' };
+  const meters = new WebSocket(`ws://${location.host}/ws/meters`);
+  const current = session = { sockets: [commands, watch, modes, meters], message: 'Connexion…' };
   const fail = () => {
     if (session === current) disconnect('Déconnecté · Vérifiez le serveur puis cliquez sur « MOTU réelle »');
   };
@@ -64,7 +84,25 @@ function connect() {
     commands.send(JSON.stringify(command));
   });
   update();
-  for (const socket of current.sockets) {
+  // Optional telemetry must never interrupt a command or keep stale bars lit.
+  const clearMeters = () => {
+    if (session !== current) return;
+    current.meters = null;
+    updateMeter();
+  };
+  meters.onclose = clearMeters;
+  meters.onmessage = event => {
+    if (session !== current) return;
+    try {
+      current.meters = JSON.parse(event.data);
+    } catch {
+      return clearMeters();
+    }
+    clearTimeout(current.meterTimer);
+    current.meterTimer = setTimeout(clearMeters, 750);
+    updateMeter();
+  };
+  for (const socket of [commands, watch, modes]) {
     socket.onclose = () => {
       if (session !== current) return;
       if (socket !== modes) return fail();
@@ -136,6 +174,9 @@ let model;
 try {
   model = createModel($('stage'), select, turn, toggle);
   changeVariant(0);
+  setInterval(() => {
+    if (!session && !document.hidden) updateMeter();
+  }, 50);
 } catch (error) {
   $('status').textContent = 'Affichage 3D impossible. Vérifiez la prise en charge de WebGL 2.';
   $('live').disabled = true;

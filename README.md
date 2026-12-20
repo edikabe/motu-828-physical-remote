@@ -1,6 +1,6 @@
 # MOTU 828 — Télécommande physique de bureau
 
-**Prototype 3D à essayer.** La télécommande Three.js fonctionne en simulation et peut piloter le volume, MUTE et MONO de la MOTU 828 (modèle 2024) via [motu-828-remote-app](https://github.com/edikabe/motu-828-remote-app) en mode serveur. La validation sur la carte reste à faire.
+**Prototype 3D à essayer.** La télécommande Three.js fonctionne en simulation et peut piloter le volume, MUTE et MONO de la MOTU 828 (modèle 2024) via [motu-828-remote-app](https://github.com/edikabe/motu-828-remote-app) en mode serveur. Les premiers essais sur la carte ont confirmé la réactivité des commandes et la synchronisation avec la GUI. Le micro-vumètre reste à valider.
 
 ## Essayer le prototype
 
@@ -24,6 +24,8 @@ Ouvrir [http://127.0.0.1:8281/prototype/](http://127.0.0.1:8281/prototype/). **S
 - **↑ / ↓** : monter ou baisser de 1 dB. On peut aussi glisser la molette ou faire défiler au survol.
 - **MUTE** : couper ou rétablir le son de la sortie sélectionnée, sans toucher à son volume.
 - **MONO** : passer de stéréo à mono et inversement, uniquement sur **MONITORING** (`monitors12`), jamais sur MAIN OUT 1–2 (`line12`).
+
+**Micro-vumètre stéréo** : les deux traits à droite des dB indiquent l’activité gauche/droite de MONITORING ou du casque sélectionné. Animation fictive en simulation ; en mode réel, seules les mesures CueMix animent les barres. Elles restent éteintes sur les sorties ligne, non décodées, et en l’absence de données. Ce n’est pas une mesure calibrée ni une confirmation de MUTE.
 
 | LED de MUTE ou MONO | Signification |
 | --- | --- |
@@ -65,7 +67,7 @@ L’arc indique le **réglage de volume**, pas le niveau instantané du signal. 
 
 ## Ce que permet le serveur aujourd’hui
 
-Pour MUTE et MONO, utiliser la version de `motu-828-remote-app` qui expose `/ws/modes` (branche de travail `prototype/mute-mono`). Si une ancienne version tourne déjà, l’arrêter et relancer le serveur mis à jour. Sans ce flux, le volume reste utilisable mais les deux voyants sont éteints.
+Pour tester le micro-vumètre, utiliser la branche `prototype/micro-vu` dans les deux dépôts et relancer le serveur Rust et le relais Node. Avec un serveur plus ancien, l’absence du flux `/ws/meters` ne bloque pas les commandes ; sans `/ws/modes`, seul le volume reste utilisable.
 
 | Sortie | Identifiant API | Volume via serveur | MUTE | MONO |
 | --- | --- | --- | --- | --- |
@@ -90,11 +92,12 @@ cargo run -- serve  # avec la configuration CueMix habituelle (MOTU_SERIAL ou MO
 ```
 
 - **Observation** : `ws://127.0.0.1:8280/ws/watch` publie les volumes en dB à la connexion, puis lors des changements. `null` signifie inconnu. Si les canaux divergent, la dernière valeur cohérente peut rester affichée.
+- **Activité** : `ws://127.0.0.1:8280/ws/meters` publie des paires `[gauche, droite]` entre 0 et 100 par sortie mesurée. Après 750 ms sans trame, les deux barres s’éteignent.
 - **Modes** : `ws://127.0.0.1:8280/ws/modes` publie `mute` et `mono` par sortie (`true`, `false` ou `null`). Sur `/ws`, la télécommande envoie des consignes explicites, par exemple `{"id":2,"action":"setMute","output":"headphones1","enabled":true}` ou `{"id":3,"action":"setMono","output":"monitors12","enabled":true}`.
 - **Commande de volume** : `ws://127.0.0.1:8280/ws` accepte par exemple `{"id":1,"action":"adjust","output":"monitors12","db":-1}` pour baisser les moniteurs de 1 dB. `adjust` applique une variation entière non nulle ; `set` fixe une cible entière de −100 à 0 dB. La façade affichera −∞ pour la valeur numérique −100 dB, sans la confondre avec MUTE.
 - **Alternative REST** : `POST /volume/{output}` pour une variation et `PUT /volume/{output}` pour une cible, avec un corps JSON contenant `db`.
 
-Le serveur écoute uniquement sur `127.0.0.1:8280`, sans authentification, et refuse les requêtes avec un en-tête `Origin`. Une page web ne peut donc pas ouvrir directement les WebSockets. Le [relais local](server.js) sert la page sur `127.0.0.1:8281`, vérifie l’origine des WebSockets, interdit les écritures sur `/ws/watch` et `/ws/modes` et limite `/ws` à ±1 dB par commande, MUTE sur les huit sorties et MONO sur MONITORING. Pour l’ESP32, définir un accès réseau authentifié et protégé avant tout essai Wi-Fi. **Ne pas exposer le port actuel sur le réseau.**
+Le serveur écoute uniquement sur `127.0.0.1:8280`, sans authentification, et refuse les requêtes avec un en-tête `Origin`. Une page web ne peut donc pas ouvrir directement les WebSockets. Le [relais local](server.js) sert la page sur `127.0.0.1:8281`, vérifie l’origine des WebSockets, interdit les écritures sur `/ws/watch`, `/ws/modes` et `/ws/meters` et limite `/ws` à ±1 dB par commande, MUTE sur les huit sorties et MONO sur MONITORING. Pour l’ESP32, définir un accès réseau authentifié et protégé avant tout essai Wi-Fi. **Ne pas exposer le port actuel sur le réseau.**
 
 ### Règles de sécurité communes au prototype et au firmware
 

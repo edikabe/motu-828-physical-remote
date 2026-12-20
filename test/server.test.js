@@ -84,21 +84,23 @@ test('conserve la première commande avant ouverture et relaie le texte sans Ori
   await once(browser, 'close');
 });
 
-test('transmet le premier état et interdit toute écriture sur watch', { timeout: 5000 }, async t => {
-  const { mock, connect } = await setup(t);
-  const connection = once(mock, 'connection');
-  const browser = connect('/ws/watch');
-  const snapshot = once(browser, 'message');
-  const [remote, request] = await connection;
-  assert.equal(request.url, '/ws/watch');
-  remote.on('message', () => assert.fail('écriture sur watch'));
-  remote.send('{"line12":null}');
-  assert.equal((await snapshot)[0].toString(), '{"line12":null}');
-  const closed = once(remote, 'close');
-  browser.send(JSON.stringify(adjust));
-  assert.equal((await once(browser, 'close'))[0], 1008);
-  await closed;
-});
+for (const [path, data] of [['/ws/watch', '{"line12":null}'], ['/ws/meters', '{"monitors12":[31,82]}']]) {
+  test(`transmet le premier état et interdit toute écriture sur ${path}`, { timeout: 5000 }, async t => {
+    const { mock, connect } = await setup(t);
+    const connection = once(mock, 'connection');
+    const browser = connect(path);
+    const snapshot = once(browser, 'message');
+    const [remote, request] = await connection;
+    assert.equal(request.url, path);
+    remote.on('message', () => assert.fail(`écriture sur ${path}`));
+    remote.send(data);
+    assert.equal((await snapshot)[0].toString(), data);
+    const closed = once(remote, 'close');
+    browser.send(JSON.stringify(adjust));
+    assert.equal((await once(browser, 'close'))[0], 1008);
+    await closed;
+  });
+}
 
 test('relaie les états de modes en lecture seule et les commandes explicites sur /ws', { timeout: 5000 }, async t => {
   const { mock, connect } = await setup(t);

@@ -74,23 +74,32 @@ function dial(c, w) {
   c.stroke();
 }
 
+const meterOffsets = [.39, .27];
+const meterWidth = .055, meterHeight = 1.06;
+
 function display(c, w, h, state) {
   const { output, db } = state;
+  const compact = w < 8;
   rect(c, 0, 0, w, h, .16, gradient(c.createLinearGradient(0, 0, 0, h), ['#181e24', '#080d12', '#091014']));
   c.save();
+  if (compact) c.scale(.82, 1);
   c.transform(1, 0, -.19, 1, .14, 0);
   text(c, 'MOTU', 1.03, h * .41, .42, '#f4f5f6', 'center', 1000);
   text(c, '8 2 8', 1.04, h * .66, .235, '#bdc4ca');
   c.restore();
-  rect(c, 2.04, .36, .013, h - .72, 0, '#394147');
+  const divider = compact ? 1.67 : 2.04;
+  rect(c, divider, .36, .013, h - .72, 0, '#394147');
   const active = [state.mute && 'MUTE', state.mono && 'MONO'].filter(Boolean).join('  ·  ');
-  text(c, active || `OUTPUT  0${ids.indexOf(output) + 1}`, 2.42, h * .34, .18, active ? orange : cyan, 'left');
-  text(c, outputs[output], 2.4, h * .64, w < 7 ? .278 : .36, '#f3f8fa', 'left');
+  text(c, active || `OUTPUT  0${ids.indexOf(output) + 1}`, divider + .33, h * .34, .18, active ? orange : cyan, 'left');
+  text(c, outputs[output], divider + .31, h * .64, w < 7 ? .264 : compact ? .32 : .36, '#f3f8fa', 'left');
   c.shadowBlur = 16;
   c.shadowColor = '#2cffe53b';
-  text(c, displayDb(db), w - .77, h * .53, w < 7 ? .69 : .92, cyan, 'right', 500);
-  text(c, 'dB', w - .69, h * .63, .26, cyan, 'left', 500);
+  text(c, displayDb(db), w - 1.04, h * .53, w < 7 ? .69 : .92, cyan, 'right', 500);
+  text(c, 'dB', w - .96, h * .63, .26, cyan, 'left', 500);
   c.shadowBlur = 0;
+  for (const offset of meterOffsets) {
+    rect(c, w - offset - meterWidth / 2, (h - meterHeight) / 2, meterWidth, meterHeight, .02, '#243738');
+  }
   const reflection = gradient(c.createLinearGradient(0, 0, w, h), ['#ffffff0d', '#ffffff00', '#ffffff08']);
   rect(c, 0, 0, w, h, .16, reflection);
 }
@@ -132,6 +141,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
   }
   const targets = [];
   const dynamic = [];
+  const bars = [];
   let width, height, knob, state, pitch = .45, yaw = -.12;
 
   function mesh(geometry, material, x, y, z, parent = body) {
@@ -245,7 +255,16 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
 
   function screen(x, y, w) {
     slab(w, 1.74, .065, .18, x, y, .096, 0x090c0f, .033);
-    panel(w - .06, 1.68, x, y, .102, display);
+    const glass = w - .06;
+    panel(glass, 1.68, x, y, .102, display);
+    for (const offset of meterOffsets) {
+      // Scale only the two strips, not the screen texture or the illuminated dial.
+      const bar = plane(meterWidth, meterHeight, x + glass / 2 - offset, y - meterHeight / 2, .106,
+        (c, w, h) => rect(c, 0, 0, w, h, .02, cyan));
+      bar.geometry.translate(0, meterHeight / 2, 0);
+      bar.scale.y = 0;
+      bars.push(bar);
+    }
   }
 
   function encoder(x, y) {
@@ -304,7 +323,7 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
   function layout(variant) {
     for (const { el } of targets) el.remove();
     state = null;
-    targets.length = dynamic.length = 0;
+    targets.length = dynamic.length = bars.length = 0;
     body.traverse(item => {
       item.geometry?.dispose();
       item.material?.map?.dispose();
@@ -373,6 +392,16 @@ export function createModel(stage, onSelect, onTurn, onToggle) {
   new ResizeObserver(resize).observe(stage);
   return {
     layout,
+    meter(levels) {
+      let changed = false;
+      bars.forEach((bar, i) => {
+        const height = (levels?.[i] ?? 0) / 100;
+        if (height === bar.scale.y) return;
+        bar.scale.y = height;
+        changed = true;
+      });
+      if (changed) render();
+    },
     view(top) {
       pitch = top ? .001 : .45;
       yaw = top ? 0 : -.12;

@@ -51,6 +51,7 @@ function relay(browser, path, port) {
     pending = undefined;
   });
   upstream.on('message', (data, binary) => {
+    if (path === '/ws/meters' && browser.bufferedAmount > 0) return;
     if (!binary && browser.readyState === WebSocket.OPEN) browser.send(data, { binary: false });
   });
   upstream.on('error', () => browser.close(1011));
@@ -84,7 +85,7 @@ export function startServer(port = 8281, upstreamPort = 8280) {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 4096 });
   server.on('upgrade', (req, socket, head) => {
     if (!localHost(req) || req.headers.origin !== `http://${req.headers.host}`
-        || !['/ws', '/ws/watch', '/ws/modes'].includes(req.url)) {
+        || !['/ws', '/ws/watch', '/ws/modes', '/ws/meters'].includes(req.url)) {
       return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
     }
     sockets.handleUpgrade(req, socket, head, browser => relay(browser, req.url, upstreamPort));
