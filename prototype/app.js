@@ -15,6 +15,62 @@ const rangeKey = 'motu828.meterCeiling';
 let meterCeiling = 0;
 const retryDelay = attempt => [1000, 5000, 15_000][attempt] ?? 30_000;
 let session;
+let music;
+const samples = new Float32Array(2048);
+
+function stopMusic() {
+  music?.context.close();
+  music = null;
+  $('music').textContent = '▶ Jazz house';
+  $('music').setAttribute('aria-pressed', 'false');
+}
+
+function syncMusic() {
+  const { context, gain } = music;
+  gain.channelCount = audio.mode('mono') ? 1 : 2;
+  gain.gain.setTargetAtTime(audio.musicGain, context.currentTime, .012);
+}
+
+$('music').onclick = async () => {
+  if (music) {
+    stopMusic();
+    return update();
+  }
+  if (session) return;
+  let context;
+  try {
+    context = new AudioContext();
+    const gain = context.createGain();
+    gain.channelCountMode = 'explicit';
+    gain.gain.value = 0;
+    const splitter = context.createChannelSplitter(2);
+    gain.connect(splitter);
+    gain.connect(context.destination);
+    const meters = [0, 1].map(channel => {
+      const meter = context.createAnalyser();
+      splitter.connect(meter, channel);
+      return meter;
+    });
+    music = { context, gain, meters };
+    $('music').textContent = '■ Arrêter';
+    $('music').setAttribute('aria-pressed', 'true');
+    await context.resume();
+    const response = await fetch('./after-hours.mp3');
+    if (!response.ok) throw new Error('Musique indisponible');
+    const buffer = await context.decodeAudioData(await response.arrayBuffer());
+    if (music?.context !== context) return;
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(gain);
+    update();
+    source.start();
+  } catch {
+    if (music?.context !== context) return;
+    stopMusic();
+    $('music').textContent = 'Audio indisponible · Réessayer';
+  }
+};
 
 
 function updateMeter() {
@@ -26,7 +82,18 @@ function updateMeter() {
     const bars = !session.message && valid ? pair.map(n => meterBar(n, db, meterCeiling)) : [];
     return model.meter(bars.map(b => b.height), bars.map(b => b.color));
   }
-  if (!['monitors12', 'headphones1', 'headphones2'].includes(output) || audio.mode('mute')) {
+  if (music) {
+    if (!audio.musicGain) return model.meter(null);
+    const levels = music.meters.map(meter => {
+      meter.getFloatTimeDomainData(samples);
+      let peak = 0;
+      for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+      return Math.max(0, Math.min(100, 100 + 20 * Math.log10(peak) * 100 / 60));
+    });
+    if (audio.mode('mono')) levels[1] = levels[0];
+    return model.meter(levels);
+  }
+  if (!audio.musicGain) {
     return model.meter(null);
   }
   const t = performance.now() / 1000;
@@ -39,12 +106,15 @@ function update() {
   const { output, db } = audio;
   const mute = session?.message ? null : audio.mode('mute');
   const mono = session?.message ? null : audio.mode('mono');
+  $('music').hidden = !!session;
+  if (music) syncMusic();
   model.update({ output, db, mute, mono });
   updateMeter();
   $('level').textContent = `${outputs[output]} : ${displayDb(db)} dB`;
   const detail = db == null ? 'Volume inconnu · Vérifiez CueMix'
     : session?.noModes ? 'Volume estimé · MUTE et MONO indisponibles' : 'Volume et modes estimés';
-  $('status').textContent = !session ? (localRelay ? 'Simulation · Hors ligne' : 'Simulation interactive') : session.message || `Connecté · ${detail}`;
+  const simulation = music && !audio.musicGain ? 'Simulation · Sortie silencieuse' : 'Simulation interactive';
+  $('status').textContent = session ? session.message || `Connecté · ${detail}` : simulation;
   $('demo').setAttribute('aria-pressed', !session);
   $('live').setAttribute('aria-pressed', !!session);
   $('live').disabled = !!session?.sockets;
@@ -107,6 +177,7 @@ function disconnect(retry = false) {
 
 function connect() {
   if (!localRelay || session?.sockets) return;
+  stopMusic();
   clearTimeout(session?.timer);
   const commands = new WebSocket(`ws://${location.host}/ws`);
   const watch = new WebSocket(`ws://${location.host}/ws/watch`);
@@ -241,7 +312,10 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowUp') turn(1);
   if (e.key === 'ArrowDown') turn(-1);
 });
-window.addEventListener('pagehide', () => disconnect());
+window.addEventListener('pagehide', () => {
+  stopMusic();
+  disconnect();
+});
 window.addEventListener('pageshow', () => {
   if (!model) return;
   let mode, output, view;

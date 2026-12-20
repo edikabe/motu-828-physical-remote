@@ -29,7 +29,10 @@ canvas { position: absolute; inset: 0; mask-image: linear-gradient(black 95%, tr
 .hit:disabled { cursor: not-allowed; }
 .dial { border-radius: 50%; cursor: grab; }
 .dial:active { cursor: grabbing; }
-#status { position: absolute; top: 85px; justify-self: center; max-width: 95%; padding: 6px 12px; font-size: 13px; border-radius: 14px; background: white; text-align: center; }
+.feedback { position: absolute; top: 85px; justify-self: center; max-width: 95%; display: flex; align-items: center; gap: 6px; }
+#music { background: #163f3e; color: #afffef; font-size: 13px; padding: 6px 12px; white-space: nowrap; }
+#music[hidden] { display: none; }
+#status { padding: 6px 12px; font-size: 13px; border-radius: 14px; background: white; text-align: center; }
 #status:empty { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #dimensions { text-align: center; font-size: 13px; color: #485255; padding: 0 8px; }
@@ -62,5 +65,5 @@ form button:last-child:hover { background: #155249; }
 }
 @media (max-height: 580px) {
   header, footer { padding-block: 5px; }
-  #status { top: 52px; }
+  .feedback { top: 52px; }
 }

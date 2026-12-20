@@ -23,7 +23,10 @@
   </header>
   <main id="stage" aria-label="Télécommande 3D"></main>
   <output id="level" class="sr-only"></output>
-  <div id="status" role="status"></div>
+  <div class="feedback">
+    <div id="status" role="status"></div>
+    <button id="music" hidden aria-pressed="false">▶ Jazz house</button>
+  </div>
   <div id="dimensions" aria-live="polite"></div>
   <footer>
     <button id="help"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Commandes</button>
@@ -36,6 +39,7 @@
   </footer>
   <dialog id="guide" aria-labelledby="guide-title">
     <h2 id="guide-title">Commandes</h2>
+    <p><b>Jazz house</b> · En simulation, écoutez la sortie sélectionnée : MONITORING ou PHONES #1 et #2. Les sorties ligne restent silencieuses. Commencez à faible niveau.</p>
     <p><b>Volume</b> · Glissez la molette vers le haut ou la droite pour augmenter, vers le bas ou la gauche pour diminuer. Le défilement au survol et les touches ↑ ↓ règlent aussi le volume.</p>
     <p><b>Sortie</b> · Utilisez les boutons ‹ et › sur la façade ou les touches d’accès direct du modèle B.</p>
     <p><b>Façade</b> · Comparez les modèles avec ← et →. Changer de vue ne modifie pas le son.</p>
