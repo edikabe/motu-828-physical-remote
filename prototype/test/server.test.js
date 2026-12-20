@@ -33,7 +33,10 @@ test('redirige avec la requête intacte et limite les fichiers et le Host', asyn
   const root = await fetch(`${origin}/?a=1?2&b=%20`, { redirect: 'manual' });
   assert.equal(root.status, 302);
   assert.equal(root.headers.get('location'), '/prototype/?a=1?2&b=%20');
-  for (const file of ['', 'index.html', 'app.js', 'model.js', 'volume.js', 'style.css']) {
+  for (const file of ['theme.js', 'language.js']) {
+    assert.equal((await fetch(`${origin}/${file}`)).status, 200, file);
+  }
+  for (const file of ['', 'index.html', 'app.js', 'i18n.js', 'model.js', 'volume.js', 'style.css']) {
     assert.equal((await fetch(`${origin}/prototype/${file}`)).status, 200, file);
   }
   const module = await fetch(`${origin}/three/RoundedBoxGeometry.js`);

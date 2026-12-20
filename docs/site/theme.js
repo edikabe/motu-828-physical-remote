@@ -4,7 +4,12 @@ const themeKey = 'motu.theme';
 function applyTheme(theme) {
   root.dataset.theme = theme;
   const button = document.getElementById('theme');
-  if (button) button.textContent = theme === 'dark' ? '☀ Mode clair' : '☾ Mode sombre';
+  if (!button) return;
+  const labels = {
+    en: ['Light mode', 'Dark mode'], fr: ['Mode clair', 'Mode sombre'],
+    es: ['Modo claro', 'Modo oscuro'], de: ['Heller Modus', 'Dunkler Modus'],
+  }[root.lang];
+  button.textContent = theme === 'dark' ? '☀ ' + labels[0] : '☾ ' + labels[1];
 }
 
 function restoreTheme() {

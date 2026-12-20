@@ -41,7 +41,7 @@ En mode réel, la LED peut s’éteindre pendant l’envoi. CueMix ne renvoie pa
 
 ### Premier essai réel
 
-1. Retirer les casques et vérifier que le niveau d’écoute est faible. Démarrer le [serveur de la remote-app](../README.md#chemin-dune-commande) dans un autre terminal depuis la racine du dépôt.
+1. Retirer les casques et vérifier que le niveau d’écoute est faible. Démarrer le [serveur de la remote-app](../docs/connection.md) dans un autre terminal depuis la racine du dépôt.
 2. Cliquer sur **MOTU réelle**, attendre **Connecté** et vérifier que MONITORING affiche le niveau attendu. Si le volume est inconnu, la molette reste bloquée.
 3. Appuyer **une fois sur ↓** et vérifier dans CueMix que seule la sortie ciblée baisse de 1 dB. Baisser ensuite le niveau dans CueMix et vérifier que l’écran 3D suit.
 4. Tester MUTE à faible volume et contrôler le niveau avant de rétablir le son. Vérifier MONO sur MONITORING, puis son indisponibilité sur les autres sorties.

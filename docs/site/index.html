@@ -3,25 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MOTU 828 · Une télécommande de studio</title>
-  <meta name="description" content="Quatre prototypes de télécommande de bureau pour la MOTU 828, des premiers essais avec CueMix au choix de l’écran AMOLED.">
+  <title data-i18n="title">MOTU 828 · Une télécommande de studio</title>
+  <meta name="description" content="Quatre prototypes de télécommande de bureau pour la MOTU 828, des premiers essais avec CueMix au choix de l’écran AMOLED." data-i18n="description">
+  <script src="./language.js"></script>
   <script src="./theme.js"></script>
   <style>
     :root { --bg: #f5f6f2; --ink: #172625; --muted: #465756; --accent: #096b61; --panel: #e6ebe7; --line: #cbd4ce; --glow: #cee7df }
     :root[data-theme=dark] { color-scheme: dark; --bg: #101618; --ink: #edf5f3; --muted: #bbc9c9; --accent: #71ffe7; --panel: #243234; --line: #384748; --glow: #285950 }
-    #theme { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 2rem; padding: .45rem .9rem; cursor: pointer }
-    #theme:hover { border-color: var(--accent) }
+    #language, #theme { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 2rem; padding: .45rem .9rem; cursor: pointer }
+    #language:hover, #theme:hover { border-color: var(--accent) }
     * { box-sizing: border-box }
     body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, sans-serif }
     header, main, footer { width: min(1120px, 90%); margin: auto }
     header, footer, nav { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; font-size: .9rem }
+    header { flex-wrap: wrap }
     header, footer { padding: 1.6rem 0 }
     a { color: inherit; text-underline-offset: .25em }
     a:hover { color: var(--accent) }
     header b:before { content: ''; display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: #16d4b8; margin-right: .6rem }
     section, footer { border-top: 1px solid var(--line) }
     section { padding: clamp(2rem, 5vw, 4rem) 0 }
-    h1, h2, h3 { line-height: 1.06; letter-spacing: -.045em; margin: 0 }
+    h1, h2, h3 { overflow-wrap: anywhere; line-height: 1.06; letter-spacing: -.045em; margin: 0 }
     h1 { font-size: clamp(2.6rem, 5.4vw, 4.8rem) }
     h2 { font-size: clamp(2rem, 4vw, 3.2rem); margin-bottom: 2rem }
     h3 { font-size: 1.4rem }
@@ -48,7 +50,7 @@
     dialog { width: min(92%, 36rem); padding: clamp(1.25rem, 4vw, 2rem); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 1rem }
     dialog::backdrop { background: #070e12aa }
     dialog h2 { font-size: 1.65rem; margin-bottom: 1.25rem }
-    dialog form { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .95rem }
+    dialog form { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; font-size: .95rem }
     dialog button { font: inherit; color: #71ffe7; background: #172625; border: 0; border-radius: 2rem; padding: .6rem 1rem; cursor: pointer }
     .flow b, .flow button { flex: 1; background: var(--panel); padding: 1rem .5rem; border: 1px solid var(--line); border-radius: .8rem }
     .flow .future { border: 1px dashed var(--accent) }
@@ -59,7 +61,6 @@
     .progress p { color: #d7e5df }
     .progress strong, .progress a { color: #71ffe7 }
     @media (max-width: 900px) {
-      header { flex-wrap: wrap }
       nav { order: 1; width: 100%; flex-wrap: wrap }
       .flow { flex-direction: column; gap: .35rem }
       .flow div, .flow b, .flow button { width: 100%; max-width: 28rem }
@@ -75,112 +76,114 @@
   </style>
 </head>
 <body>
-  <header><b>MOTU 828 / Remote</b><nav><a href="#prototypes">Prototypes</a><a href="#logiciel">Terminal et serveur</a><a href="#schema">Schéma</a><a href="#essais">Essais</a><a href="https://github.com/edikabe/motu-828-physical-remote">GitHub ↗</a></nav>
+  <header><b>MOTU 828 / Remote</b><nav><a href="#prototypes" data-i18n="navLayouts">Prototypes</a><a href="#logiciel" data-i18n="navServer">Terminal et serveur</a><a href="#schema" data-i18n="navDiagram">Schéma</a><a href="#essais" data-i18n="navTests">Essais</a><a href="https://github.com/edikabe/motu-828-physical-remote">GitHub ↗</a></nav>
+    <select id="language"></select>
     <button id="theme" type="button">☾ Mode sombre</button>
   </header>
   <main>
     <section class="pair hero">
       <div>
-        <small>Projet indépendant · Prototype 3D</small>
-        <h1>Le volume à portée de main.</h1>
-        <p>Passer des moniteurs au casque, ajuster le niveau et couper le son sans quitter son mix des yeux. Une télécommande de bureau pour la MOTU 828 de 2024.</p>
-        <a href="prototype/?variant=D">Essayer le Studio D en 3D →</a>
+        <small data-i18n="project">Projet indépendant · Prototype 3D</small>
+        <h1 data-i18n="headline">Le volume à portée de main.</h1>
+        <p data-i18n="intro">Passer des moniteurs au casque, ajuster le niveau et couper le son sans quitter son mix des yeux. Une télécommande de bureau pour la MOTU 828 de 2024.</p>
+        <a href="prototype/?variant=D" data-i18n="tryD">Essayer le Studio D en 3D →</a>
       </div>
-      <img src="3d.webp" width="1166" height="1020" style="height:auto" alt="Studio D en perspective : grande molette en métal, arc turquoise et écran noir au-dessus des commandes.">
+      <img src="3d.webp" width="1166" height="1020" style="height:auto" alt="Studio D en perspective : grande molette en métal, arc turquoise et écran noir au-dessus des commandes." data-i18n="heroAlt">
     </section>
     <section id="prototypes">
-      <small>01 / Étude ergonomique</small>
-      <h2>Quatre façades à essayer</h2>
-      <p>Choisissez une maquette pour la manipuler en 3D. Lancez « Jazz house » pour écouter le volume, MUTE et MONO en simulation, sans interface audio.</p>
+      <small data-i18n="study">01 / Étude ergonomique</small>
+      <h2 data-i18n="layouts">Quatre façades à essayer</h2>
+      <p data-i18n="simulation">Choisissez une maquette pour la manipuler en 3D. Lancez « Jazz house » pour écouter le volume, MUTE et MONO en simulation, sans interface audio.</p>
       <div class="grid">
         <article>
-          <a href="prototype/?variant=A" aria-label="Essayer la façade A en simulation"><img src="A.webp" alt="A vue de dessus, avec écran panoramique au-dessus de la molette centrale."></a>
+          <a href="prototype/?variant=A" aria-label="Essayer la façade A en simulation" data-i18n="tryA"><img src="A.webp" alt="A vue de dessus, avec écran panoramique au-dessus de la molette centrale." data-i18n="altA"></a>
           <h3>A · Studio</h3>
-          <p>La main reste au centre. Deux flèches à gauche parcourent les huit sorties. MUTE et MONO sont à droite.</p>
-          <span>Écran cible · 88,7 × 16,8 mm</span>
+          <p data-i18n="bodyA">La main reste au centre. Deux flèches à gauche parcourent les huit sorties. MUTE et MONO sont à droite.</p>
+          <span data-i18n="sizeA">Écran cible · 88,7 × 16,8 mm</span>
         </article>
         <article>
-          <a href="prototype/?variant=B" aria-label="Essayer la façade B en simulation"><img src="B.webp" alt="B vue de dessus, huit touches réparties sur deux rangées à gauche de la molette."></a>
-          <h3>B · Accès direct</h3>
-          <p>Chaque sortie a sa touche. On passe directement au casque voulu, au prix d’un boîtier plus large.</p>
-          <span>Écran cible · 74,9 × 16,8 mm</span>
+          <a href="prototype/?variant=B" aria-label="Essayer la façade B en simulation" data-i18n="tryB"><img src="B.webp" alt="B vue de dessus, huit touches réparties sur deux rangées à gauche de la molette." data-i18n="altB"></a>
+          <h3 data-i18n="nameB">B · Accès direct</h3>
+          <p data-i18n="bodyB">Chaque sortie a sa touche. On passe directement au casque voulu, au prix d’un boîtier plus large.</p>
+          <span data-i18n="sizeB">Écran cible · 74,9 × 16,8 mm</span>
         </article>
         <article>
-          <a href="prototype/?variant=C" aria-label="Essayer la façade C en simulation"><img src="C.webp" alt="C vue de dessus, boîtier vertical avec quatre touches sous la molette."></a>
-          <h3>C · Compacte</h3>
-          <p>Les quatre boutons passent sous la molette pour prendre moins de place entre le clavier et la souris.</p>
-          <span>Écran cible · 65,4 × 16,8 mm</span>
+          <a href="prototype/?variant=C" aria-label="Essayer la façade C en simulation" data-i18n="tryC"><img src="C.webp" alt="C vue de dessus, boîtier vertical avec quatre touches sous la molette." data-i18n="altC"></a>
+          <h3 data-i18n="nameC">C · Compacte</h3>
+          <p data-i18n="bodyC">Les quatre boutons passent sous la molette pour prendre moins de place entre le clavier et la souris.</p>
+          <span data-i18n="sizeC">Écran cible · 65,4 × 16,8 mm</span>
         </article>
         <article>
-          <a href="prototype/?variant=D" aria-label="Essayer la façade D en simulation"><img src="D.webp" alt="D vue de dessus, écran AMOLED centré et logo déporté à gauche."></a>
-          <h3>D · Studio 1,91″</h3>
-          <p>La piste privilégiée reprend les gestes de A. L’écran Waveshare donne la priorité aux décibels et aux deux barres du vumètre.</p>
-          <span>AMOLED · 44,22 × 19,8 mm · 536 × 240 px</span>
+          <a href="prototype/?variant=D" aria-label="Essayer la façade D en simulation" data-i18n="tryDLayout"><img src="D.webp" alt="D vue de dessus, écran AMOLED centré et logo déporté à gauche." data-i18n="altD"></a>
+          <h3 data-i18n="nameD">D · Studio 1,91″</h3>
+          <p data-i18n="bodyD">La piste privilégiée reprend les gestes de A. L’écran Waveshare donne la priorité aux décibels et aux deux barres du vumètre.</p>
+          <span data-i18n="sizeD">AMOLED · 44,22 × 19,8 mm · 536 × 240 px</span>
         </article>
       </div>
-      <p>Rendus 3D à des échelles différentes. Les cotes indiquent la zone visible de l’écran, hors cadre.</p>
+      <p data-i18n="scale">Rendus 3D à des échelles différentes. Les cotes indiquent la zone visible de l’écran, hors cadre.</p>
     </section>
     <section class="pair details">
       <div>
         <small>02 / Studio D</small>
-        <h2>Du dessin au boîtier</h2>
-        <p>Sur une façade de 100 × 83,8 mm, la molette sans butée ne porte aucun repère. L’arc lumineux indique le volume réglé pour la sortie sélectionnée, pas le niveau instantané du signal.</p>
-        <p>Quatre patins sont prévus pour maintenir le boîtier en place. L’objectif : un seul câble USB-C à l’arrière pour l’alimentation et le réseau Ethernet sur USB.</p>
-        <p>L’intégration de la carte ESP32-S3 et le passage du câble restent à vérifier avant impression.</p>
+        <h2 data-i18n="caseTitle">Du dessin au boîtier</h2>
+        <p data-i18n="dial">Sur une façade de 100 × 83,8 mm, la molette sans butée ne porte aucun repère. L’arc lumineux indique le volume réglé pour la sortie sélectionnée, pas le niveau instantané du signal.</p>
+        <p data-i18n="feet">Quatre patins sont prévus pour maintenir le boîtier en place. L’objectif : un seul câble USB-C à l’arrière pour l’alimentation et le réseau Ethernet sur USB.</p>
+        <p data-i18n="board">L’intégration de la carte ESP32-S3 et le passage du câble restent à vérifier avant impression.</p>
       </div>
-      <div><img src="rear.webp" alt="Port USB-C centré sur la face arrière du modèle D."><img src="bottom.webp" alt="Dessous du modèle D avec un patin antidérapant à chaque angle."></div>
+      <div><img src="rear.webp" alt="Port USB-C centré sur la face arrière du modèle D." data-i18n="rear"><img src="bottom.webp" alt="Dessous du modèle D avec un patin antidérapant à chaque angle." data-i18n="bottom"></div>
     </section>
     <section id="logiciel">
       <small>03 / 828 Remote</small>
-      <h2>Du terminal à la télécommande</h2>
+      <h2 data-i18n="software">Du terminal à la télécommande</h2>
       <div class="pair">
-        <a href="terminal.webp" aria-label="Agrandir la capture de 828 Remote"><img src="terminal.webp" loading="lazy" alt="828 Remote dans le terminal : PHONES #2 à −18 dB, vumètres gauche et droit actifs, MUTE désactivé."></a>
+        <a href="terminal.webp" aria-label="Agrandir la capture de 828 Remote" data-i18n="zoom"><img src="terminal.webp" loading="lazy" alt="828 Remote dans le terminal : PHONES #2 à −18 dB, vumètres gauche et droit actifs, MUTE désactivé." data-i18n="terminal"></a>
         <div>
-          <h3>Au clavier</h3>
-          <p>Pour régler la 828 sans quitter le terminal, lancez <a href="https://github.com/edikabe/motu-828-remote-app">828 Remote</a> avec CueMix 5 ouvert. L’application Rust affiche la sortie sélectionnée, son volume et les niveaux gauche et droit.</p>
-          <p><kbd>←</kbd> <kbd>→</kbd> changent de sortie, <kbd>↑</kbd> <kbd>↓</kbd> règlent le volume et <kbd>M</kbd> coupe ou rétablit le son. Sur la capture, le deuxième casque est réglé à −18 dB.</p>
-          <h3>Avec la molette du prototype local</h3>
-          <p>La même application lancée avec <code>cargo run -- serve</code> devient un <a href="https://github.com/edikabe/motu-828-remote-app#serveur-rest-et-websocket-local-optionnel">serveur REST et WebSocket</a>. Quand on tourne la molette, le relais local transmet la commande au serveur, qui pilote la 828 via CueMix 5. En retour, les changements de volume dans CueMix apparaissent sur la façade 3D.</p>
-          <p>Le serveur écoute uniquement sur <code>127.0.0.1:8280</code>. La démo en ligne reste en simulation et ne contacte jamais la carte.</p>
+          <h3 data-i18n="keyboard">Au clavier</h3>
+          <p data-i18n="app">Pour régler la 828 sans quitter le terminal, lancez <a href="https://github.com/edikabe/motu-828-remote-app">828 Remote</a> avec CueMix 5 ouvert. L’application Rust affiche la sortie sélectionnée, son volume et les niveaux gauche et droit.</p>
+          <p data-i18n="keys"><kbd>←</kbd> <kbd>→</kbd> changent de sortie, <kbd>↑</kbd> <kbd>↓</kbd> règlent le volume et <kbd>M</kbd> coupe ou rétablit le son. Sur la capture, le deuxième casque est réglé à −18 dB.</p>
+          <h3 data-i18n="local">Avec la molette du prototype local</h3>
+          <p data-i18n="server">La même application lancée avec <code>cargo run -- serve</code> devient un <a href="https://github.com/edikabe/motu-828-remote-app#serveur-rest-et-websocket-local-optionnel" data-i18n="serverLink">serveur REST et WebSocket</a>. Quand on tourne la molette, le relais local transmet la commande au serveur, qui pilote la 828 via CueMix 5. En retour, les changements de volume dans CueMix apparaissent sur la façade 3D.</p>
+          <p data-i18n="address">Le serveur écoute uniquement sur <code>127.0.0.1:8280</code>. La démo en ligne reste en simulation et ne contacte jamais la carte.</p>
         </div>
       </div>
       <figure id="schema">
-        <h3>Le trajet d’une commande</h3>
+        <h3 data-i18n="diagram">Le trajet d’une commande</h3>
         <div class="flow">
           <div>
-            <b>Prototype 3D local<span>Relais Node.js · WebSocket</span></b>
-            <b class="future">Futur boîtier ESP32-S3<span>Ethernet sur USB-C<br>Relais sécurisé à créer</span></b>
+            <b data-i18n="prototype">Prototype 3D local<span data-i18n="relay">Relais Node.js · WebSocket</span></b>
+            <b class="future" data-i18n="future">Futur boîtier ESP32-S3<span data-i18n="ethernet">Ethernet sur USB-C<br>Relais sécurisé à créer</span></b>
           </div>
           <i aria-hidden="true">↔</i>
-          <button type="button" aria-haspopup="dialog" aria-controls="remote-app" onclick="document.getElementById('remote-app').showModal()">828 Remote<span>Serveur Rust local</span><em>Voir le détail +</em></button>
+          <button type="button" aria-haspopup="dialog" aria-controls="remote-app" onclick="document.getElementById('remote-app').showModal()">828 Remote<span data-i18n="rust">Serveur Rust local</span><em data-i18n="details">Voir le détail +</em></button>
           <i aria-hidden="true">↔</i>
-          <b>CueMix 5<span>Sur l’ordinateur</span></b>
+          <b>CueMix 5<span data-i18n="computer">Sur l’ordinateur</span></b>
           <i aria-hidden="true">↔</i>
-          <b>MOTU 828<span>Interface audio</span></b>
+          <b>MOTU 828<span data-i18n="audio">Interface audio</span></b>
         </div>
-        <figcaption>Les commandes vont vers la 828 ; les niveaux et les réglages reviennent vers l’écran. Le trajet en pointillés reste à réaliser. En mode terminal, 828 Remote dialogue directement avec CueMix 5, sans lancer le serveur.</figcaption>
+        <figcaption data-i18n="caption">Les commandes vont vers la 828 ; les niveaux et les réglages reviennent vers l’écran. Le trajet en pointillés reste à réaliser. En mode terminal, 828 Remote dialogue directement avec CueMix 5, sans lancer le serveur.</figcaption>
       </figure>
       <dialog id="remote-app" aria-labelledby="remote-title">
-        <small>828 Remote · Mode serveur</small>
-        <h2 id="remote-title">Que se passe-t-il quand on baisse le volume d’un cran ?</h2>
-        <p><strong>1. La molette envoie une consigne.</strong> Si PHONES #2 est sélectionné, le prototype local demande au serveur Rust de baisser ce casque de 1 dB. Il ne lui envoie pas de son.</p>
-        <p><strong>2. Le serveur vérifie le niveau.</strong> Il attend de connaître le volume des deux canaux dans CueMix 5. Si les niveaux diffèrent, il refuse le réglage pour préserver l’écart gauche-droite.</p>
-        <p><strong>3. CueMix reçoit le réglage.</strong> Si les deux canaux sont à −18 dB, le serveur demande −19 dB. L’écran affiche cette valeur estimée. Un envoi réussi ne confirme pas à lui seul le niveau réel de la 828.</p>
-        <p><strong>Et dans l’autre sens ?</strong> Si vous réglez le casque dans CueMix, le serveur transmet le nouveau volume au prototype par WebSocket. L’écran et l’arc lumineux suivent.</p>
+        <small data-i18n="mode">828 Remote · Mode serveur</small>
+        <h2 id="remote-title" data-i18n="question">Que se passe-t-il quand on baisse le volume d’un cran ?</h2>
+        <p data-i18n="step1"><strong data-i18n="request">1. La molette envoie une consigne.</strong> Si PHONES #2 est sélectionné, le prototype local demande au serveur Rust de baisser ce casque de 1 dB. Il ne lui envoie pas de son.</p>
+        <p data-i18n="step2"><strong data-i18n="check">2. Le serveur vérifie le niveau.</strong> Il attend de connaître le volume des deux canaux dans CueMix 5. Si les niveaux diffèrent, il refuse le réglage pour préserver l’écart gauche-droite.</p>
+        <p data-i18n="step3"><strong data-i18n="estimate">3. CueMix reçoit le réglage.</strong> Si les deux canaux sont à −18 dB, le serveur demande −19 dB. L’écran affiche cette valeur estimée. Un envoi réussi ne confirme pas à lui seul le niveau réel de la 828.</p>
+        <p data-i18n="reverse"><strong data-i18n="feedback">Et dans l’autre sens ?</strong> Si vous réglez le casque dans CueMix, le serveur transmet le nouveau volume au prototype par WebSocket. L’écran et l’arc lumineux suivent.</p>
         <form method="dialog">
-          <a href="https://github.com/edikabe/motu-828-remote-app#serveur-rest-et-websocket-local-optionnel">Documentation du serveur ↗</a>
-          <button>Fermer</button>
+          <a href="https://github.com/edikabe/motu-828-remote-app#serveur-rest-et-websocket-local-optionnel" data-i18n="docs">Documentation du serveur ↗</a>
+          <button data-i18n="close">Fermer</button>
         </form>
       </dialog>
     </section>
     <section class="progress" id="essais">
-      <h2>Où en sont les essais ?</h2>
-      <p><strong>En simulation.</strong> Le prototype Three.js permet de changer de sortie, tourner la molette, tester MUTE et passer en mono sur les moniteurs.</p>
-      <p><strong>Sur la vraie 828.</strong> Les premiers essais via le serveur local et CueMix 5 ont confirmé la réactivité des commandes et la synchronisation du volume. Le vumètre reste une estimation à étalonner.</p>
-      <p><strong>Au banc, ensuite.</strong> Tester la liaison USB avec l’écran allumé, choisir l’encodeur, les boutons et les LED, puis vérifier leur implantation sur une façade à taille réelle.</p>
-      <a href="https://github.com/edikabe/motu-828-physical-remote/tree/main/prototype">Lancer le prototype en local ↗</a>
+      <h2 data-i18n="tests">Où en sont les essais ?</h2>
+      <p data-i18n="simulated"><strong data-i18n="simulatedTitle">En simulation.</strong> Le prototype Three.js permet de changer de sortie, tourner la molette, tester MUTE et passer en mono sur les moniteurs.</p>
+      <p data-i18n="hardware"><strong data-i18n="hardwareTitle">Sur la vraie 828.</strong> Les premiers essais via le serveur local et CueMix 5 ont confirmé la réactivité des commandes et la synchronisation du volume. Le vumètre reste une estimation à étalonner.</p>
+      <p data-i18n="bench"><strong data-i18n="benchTitle">Au banc, ensuite.</strong> Tester la liaison USB avec l’écran allumé, choisir l’encodeur, les boutons et les LED, puis vérifier leur implantation sur une façade à taille réelle.</p>
+      <a href="https://github.com/edikabe/motu-828-physical-remote/tree/main/prototype" data-i18n="run">Lancer le prototype en local ↗</a>
     </section>
   </main>
-  <footer><span>Conçu par <a href="https://github.com/edikabe"><strong>Edikabe</strong></a> · Projet indépendant, non affilié à MOTU.</span><a href="https://github.com/edikabe/motu-828-physical-remote">Code source sur GitHub ↗</a></footer>
+  <footer><span data-i18n="credits">Conçu par <a href="https://github.com/edikabe"><strong>Edikabe</strong></a> · Projet indépendant, non affilié à MOTU.</span><a href="https://github.com/edikabe/motu-828-physical-remote" data-i18n="source">Code source sur GitHub ↗</a></footer>
+  <script src="./project-i18n.js"></script>
 </body>
 </html>
