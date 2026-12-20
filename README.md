@@ -2,6 +2,12 @@
 
 **[Comparer les quatre façades](https://edikabe.github.io/motu-828-physical-remote/) · [Essayer le Studio D en 3D](https://edikabe.github.io/motu-828-physical-remote/prototype/?variant=D)**
 
+<p align="center">
+  <a href="https://edikabe.github.io/motu-828-physical-remote/prototype/?variant=D">
+    <img src="docs/site/3d.webp" width="540" alt="Essayer le Studio D en 3D : écran Waveshare de 1,91 pouce, molette centrale et arc lumineux turquoise">
+  </a>
+</p>
+
 GitHub Pages propose uniquement la simulation, sans connexion à la 828. La page et ses visuels sont dans [`docs/site/`](docs/site/). Après installation des dépendances du prototype, `sh docs/build-pages.sh /tmp/motu-pages` assemble le site dans un dossier neuf pour la branche `gh-pages`.
 
 **Prototype 3D local.** La télécommande Three.js fonctionne en simulation et peut piloter le volume, MUTE et MONO de la MOTU 828 (modèle 2024) via [motu-828-remote-app](https://github.com/edikabe/motu-828-remote-app) en mode serveur. Les premiers essais sur la carte ont confirmé la réactivité des commandes et la synchronisation avec la GUI. Le micro-vumètre reste à valider.
@@ -49,11 +55,16 @@ Pour tester le micro-vumètre, utiliser la branche `prototype/micro-vu` dans les
 
 ### Chemin d’une commande
 
-```text
-Prototype Three.js → relais local sur l’ordinateur ─┐
-                                                   ├→ remote-app (serve) → CueMix 5 → MOTU 828
-Télécommande ESP32 → accès réseau sécurisé à créer ─┘
+```mermaid
+flowchart LR
+    proto["Prototype 3D local"] <--> node["Relais Node.js"]
+    node <-->|WebSocket| app["828 Remote<br/>Serveur Rust"]
+    box["Futur boîtier ESP32-S3"] -. Ethernet sur USB-C .-> relay["Relais sécurisé à créer"]
+    relay -.-> app
+    app <--> cue["CueMix 5"] <--> motu["MOTU 828"]
 ```
+
+Les commandes vont vers la 828 ; les réglages et les niveaux reviennent vers l’écran. Les pointillés indiquent la liaison prévue pour le boîtier physique. La [démo en ligne](https://edikabe.github.io/motu-828-physical-remote/) reste en simulation, hors de ce circuit.
 
 La télécommande ne parle pas directement le protocole CueMix. Pour essayer le serveur existant, lancer CueMix 5 avec la 828 connectée, puis, depuis ce dépôt si les deux projets sont voisins :
 
