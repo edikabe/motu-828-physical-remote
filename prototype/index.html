@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MOTU 828 · Télécommande 3D</title>
   <link rel="icon" href="data:,">
+  <script src="../theme.js"></script>
   <link rel="stylesheet" href="./style.css">
   <script type="importmap">{"imports":{"three":"../three/three.module.js"}}</script>
   <script type="module" src="./app.js"></script>
@@ -20,6 +21,7 @@
       <button id="live" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 14l4-4M7 10l-2 2a5 5 0 0 0 7 7l2-2M17 14l2-2a5 5 0 0 0-7-7l-2 2"/></svg>MOTU réelle</button>
     </div>
     <label class="range">Vumètre plein à <input id="range" type="range" min="-40" max="0" step="1" value="0"><output id="range-value">0 dB</output></label>
+    <button id="theme" type="button">☾ Mode sombre</button>
   </header>
   <main id="stage" aria-label="Télécommande 3D"></main>
   <output id="level" class="sr-only"></output>

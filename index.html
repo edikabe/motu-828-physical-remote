@@ -5,12 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MOTU 828 · Une télécommande de studio</title>
   <meta name="description" content="Quatre prototypes de télécommande de bureau pour la MOTU 828, des premiers essais avec CueMix au choix de l’écran AMOLED.">
-  <script>
-    const root = document.documentElement;
-    let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    try { theme = localStorage.getItem('motu.theme') || theme; } catch {}
-    root.dataset.theme = theme;
-  </script>
+  <script src="./theme.js"></script>
   <style>
     :root { --bg: #f5f6f2; --ink: #172625; --muted: #465756; --accent: #096b61; --panel: #e6ebe7; --line: #cbd4ce; --glow: #cee7df }
     :root[data-theme=dark] { color-scheme: dark; --bg: #101618; --ink: #edf5f3; --muted: #bbc9c9; --accent: #71ffe7; --panel: #243234; --line: #384748; --glow: #285950 }
@@ -83,19 +78,6 @@
   <header><b>MOTU 828 / Remote</b><nav><a href="#prototypes">Prototypes</a><a href="#logiciel">Terminal et serveur</a><a href="#schema">Schéma</a><a href="#essais">Essais</a><a href="https://github.com/edikabe/motu-828-physical-remote">GitHub ↗</a></nav>
     <button id="theme" type="button">☾ Mode sombre</button>
   </header>
-  <script>
-    const toggle = document.getElementById('theme');
-    function updateLabel() {
-      toggle.textContent = theme === 'dark' ? '☀ Mode clair' : '☾ Mode sombre';
-    }
-    updateLabel();
-    toggle.onclick = () => {
-      theme = theme === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = theme;
-      updateLabel();
-      try { localStorage.setItem('motu.theme', theme); } catch {}
-    };
-  </script>
   <main>
     <section class="pair hero">
       <div>
