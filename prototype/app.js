@@ -261,7 +261,7 @@ $('range').addEventListener('input', event => {
 });
 try {
   const stored = Number(localStorage.getItem(rangeKey));
-  if (Number.isInteger(stored) && stored >= -30 && stored <= 0) meterCeiling = stored;
+  if (Number.isInteger(stored) && stored >= -40 && stored <= 0) meterCeiling = stored;
 } catch {}
 $('range').value = meterCeiling;
 $('range-value').textContent = `${meterCeiling} dB`.replace('-', '−');
