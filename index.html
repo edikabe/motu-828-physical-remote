@@ -73,15 +73,18 @@
 </head>
 <body>
   <header><b>MOTU 828 / Remote</b><nav><a href="#prototypes">Prototypes</a><a href="#logiciel">Terminal et serveur</a><a href="#schema">Schéma</a><a href="#essais">Essais</a><a href="https://github.com/edikabe/motu-828-physical-remote">GitHub ↗</a></nav>
-    <button id="theme" type="button" aria-pressed="false">◐ Mode sombre</button>
+    <button id="theme" type="button">☾ Mode sombre</button>
   </header>
   <script>
     const toggle = document.getElementById('theme');
-    toggle.setAttribute('aria-pressed', theme === 'dark');
+    function updateLabel() {
+      toggle.textContent = theme === 'dark' ? '☀ Mode clair' : '☾ Mode sombre';
+    }
+    updateLabel();
     toggle.onclick = () => {
       theme = theme === 'dark' ? 'light' : 'dark';
       root.dataset.theme = theme;
-      toggle.setAttribute('aria-pressed', theme === 'dark');
+      updateLabel();
       try { localStorage.setItem('motu.theme', theme); } catch {}
     };
   </script>
