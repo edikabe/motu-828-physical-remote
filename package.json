@@ -1,0 +1,14 @@
+{
+  "name": "motu-828-physical-remote",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "ws": "^8.23.4"
+  }
+}

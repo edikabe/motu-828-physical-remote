@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOTU 828 · Télécommande 3D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>
+      <svg class="logo" viewBox="0 0 34 32" aria-hidden="true"><path d="M3 13v6M10 7v18M17 3v26M24 10v12M31 13v6"/></svg>
+      MOTU 828 <span>Prototype 3D</span>
+    </h1>
+    <div class="modes" aria-label="Mode de contrôle" role="group">
+      <button id="demo" aria-pressed="true"><i></i>Simulation</button>
+      <button id="live" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 14l4-4M7 10l-2 2a5 5 0 0 0 7 7l2-2M17 14l2-2a5 5 0 0 0-7-7l-2 2"/></svg>MOTU réelle</button>
+    </div>
+  </header>
+  <main id="stage" aria-label="Télécommande 3D"></main>
+  <output id="level" class="sr-only"></output>
+  <div id="status" role="status"></div>
+  <footer>
+    <button id="help"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Commandes</button>
+    <nav aria-label="Façade">
+      <button id="previous" aria-label="Façade précédente"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+      <span aria-live="polite"><b id="letter"></b><strong id="variant"></strong></span>
+      <button id="next" aria-label="Façade suivante"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+    </nav>
+    <button id="view"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>Vue de dessus</span></button>
+  </footer>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Commandes</h2>
+    <p><b>Volume</b> · Glissez la molette vers le haut ou la droite pour augmenter, vers le bas ou la gauche pour diminuer. Le défilement au survol et les touches ↑ ↓ règlent aussi le volume.</p>
+    <p><b>Sortie</b> · Utilisez les boutons ‹ et › sur la façade ou les touches d’accès direct du modèle B.</p>
+    <p><b>Façade</b> · Comparez les modèles avec ← et →. Changer de vue ne modifie pas le son.</p>
+    <p><b>MUTE</b> coupe la sortie sélectionnée. <b>MONO</b> est réservé à MONITORING. Voyant éteint : indisponible ou état inconnu. Vert : disponible et inactif. Orange : actif.</p>
+    <form method="dialog"><button>Fermer</button></form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Piloter la MOTU 828 ?</h2>
+    <p>La molette, les touches ↑ ↓ et les boutons MUTE et MONO agiront sur la carte. Retirez les casques et vérifiez le niveau dans CueMix avant tout essai, notamment avant de rétablir le son.</p>
+    <p>Lancez <code>remote-828 serve</code> sur cet ordinateur. Après envoi, le volume et les voyants sont estimés. Vérifiez le son dans CueMix avant de vous fier à MUTE.</p>
+    <form method="dialog"><button autofocus>Annuler</button><button value="connect">Se connecter</button></form>
+  </dialog>
+</body>
+</html>

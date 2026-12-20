@@ -1,0 +1,59 @@
+* { box-sizing: border-box; }
+:root { font: 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #202426; }
+body {
+  margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1fr auto;
+  background: radial-gradient(ellipse at 42% 33%, #f9faf9, #eaedec 70%, #e1e5e5);
+}
+header, footer, h1, button, nav, nav span, .modes, form { display: flex; align-items: center; }
+header, footer { padding: 26px 3.2vw; justify-content: space-between; }
+h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: -.6px; gap: 12px; }
+h1 span { color: #656d6f; font-size: 14px; font-weight: 480; border-left: 1px solid #c5cbcb; padding-left: 16px; margin-left: 4px; letter-spacing: -.1px; }
+svg { height: 19px; width: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.logo { width: 32px; height: 32px; stroke-width: 3.8; }
+button { cursor: pointer; justify-content: center; gap: 8px; padding: 10px 14px; border: 0; border-radius: 30px; background: none; color: inherit; font-family: inherit; font-size: 14px; font-weight: 550; }
+button:focus-visible { outline: 3px solid #078f85; outline-offset: 3px; }
+button:hover:not(.hit) { background-color: #0000000a; }
+.modes { background: #dce1e1; padding: 4px; border-radius: 30px; box-shadow: inset 0 1px 3px #16252508; }
+.modes button { font-size: 13px; height: 34px; color: #596062; }
+.modes button[aria-pressed=true] { background: white; color: #182121; box-shadow: 0 2px 6px #0001; }
+i { background: #8f9999; border-radius: 50%; width: 8px; height: 8px; }
+[aria-pressed=true] i { background: #0dab92; }
+#live[aria-pressed=true] { background: #163f3e; color: #afffef; }
+#stage { min-height: 0; min-width: 0; position: relative; touch-action: none; user-select: none; }
+canvas { position: absolute; inset: 0; mask-image: linear-gradient(black 95%, transparent); }
+.hit { position: absolute; border-radius: 15%; padding: 0; touch-action: none; }
+.hit:disabled { cursor: not-allowed; }
+.dial { border-radius: 50%; cursor: grab; }
+.dial:active { cursor: grabbing; }
+#status { position: absolute; top: 85px; justify-self: center; max-width: 95%; padding: 6px 12px; font-size: 13px; border-radius: 14px; background: white; text-align: center; }
+#status:empty { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+footer { display: grid; grid-template-columns: 1fr auto 1fr; padding-bottom: 32px; }
+footer > button { justify-self: start; color: #4a5355; margin-left: -10px; }
+#view { justify-self: end; margin: 0 -10px 0 0; }
+nav { padding: 6px; border-radius: 32px; background: #222629; color: #fff; box-shadow: 0 5px 16px #13202624, inset 0 1px 0 #ffffff20; }
+nav button { width: 40px; height: 40px; padding: 0; }
+nav button:hover:not(.hit) { background: #ffffff19; }
+nav span { justify-content: center; gap: 10px; width: 150px; font-size: 14px; }
+nav b { display: grid; place-items: center; background: #404649; border-radius: 7px; color: #8df6e3; width: 24px; height: 24px; font-size: 13px; }
+nav strong { font-weight: 530; }
+dialog { width: min(440px, 94vw); border-radius: 22px; border: none; padding: 28px; color: inherit; line-height: 1.5; box-shadow: 0 20px 70px #0002; }
+dialog::backdrop { background: #11191c55; backdrop-filter: blur(5px); }
+h2 { margin: 0; font-size: 21px; }
+form { justify-content: flex-end; gap: 8px; padding-top: 8px; }
+form button:last-child { background: #222629; color: white; padding: 12px 20px; }
+form button:last-child:hover { background: #155249; }
+@media (max-width: 660px) {
+  h1 { font-size: 16px; gap: 7px; }
+  .logo { width: 24px; }
+  h1 span, #live svg { display: none; }
+  header { padding: 16px 4vw; }
+  .modes button { padding: 7px 10px; font-size: 12px; }
+  footer { grid-template-columns: 1fr 1fr; gap: 16px; padding: 12px 6vw 18px; }
+  nav { grid-row: 1; grid-column: 1 / -1; justify-self: center; }
+  footer > button { font-size: 13px; }
+}
+@media (max-height: 580px) {
+  header, footer { padding-block: 5px; }
+  #status { top: 52px; }
+}

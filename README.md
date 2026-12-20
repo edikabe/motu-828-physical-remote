@@ -1,6 +1,47 @@
 # MOTU 828 — Télécommande physique de bureau
 
-**Statut : spécifications initiales.** Premier livrable à construire : un prototype 3D interactif en Three.js qui pilote la vraie MOTU 828 (modèle 2024) via [motu-828-remote-app](https://github.com/edikabe/motu-828-remote-app) en mode serveur.
+**Prototype 3D à essayer.** La télécommande Three.js fonctionne en simulation et peut piloter le volume, MUTE et MONO de la MOTU 828 (modèle 2024) via [motu-828-remote-app](https://github.com/edikabe/motu-828-remote-app) en mode serveur. La validation sur la carte reste à faire.
+
+## Essayer le prototype
+
+Avec Node.js 22 ou plus récent et un navigateur compatible WebGL 2 :
+
+```sh
+npm ci
+npm start
+```
+
+Ouvrir [http://127.0.0.1:8281/prototype/](http://127.0.0.1:8281/prototype/). **Simulation** est sélectionné à chaque chargement. Aucune connexion à la 828 dans ce mode. Les réglages simulés sont conservés par sortie entre les trois façades, mais pas après rechargement.
+
+| Façade | Disposition à comparer |
+| --- | --- |
+| [A · Studio](http://127.0.0.1:8281/prototype/?variant=A) | Molette centrale, sélection à gauche, modes à droite |
+| [B · Accès direct](http://127.0.0.1:8281/prototype/?variant=B) | Huit touches de sortie et molette à droite |
+| [C · Compacte](http://127.0.0.1:8281/prototype/?variant=C) | Format vertical, commandes sous la molette |
+
+- **← / →** : changer de façade. **Vue de dessus** : comparer l’encombrement et la position des touches.
+- **‹ / › sur le boîtier** ou **touches de la façade B** : sélectionner la sortie.
+- **↑ / ↓** : monter ou baisser de 1 dB. On peut aussi glisser la molette ou faire défiler au survol.
+- **MUTE** : couper ou rétablir le son de la sortie sélectionnée, sans toucher à son volume.
+- **MONO** : passer de stéréo à mono et inversement, uniquement sur **MONITORING** (`monitors12`), jamais sur MAIN OUT 1–2 (`line12`).
+
+| LED de MUTE ou MONO | Signification |
+| --- | --- |
+| Éteinte | Bouton désactivé : fonction indisponible ou état inconnu |
+| Verte | Fonction disponible, inactive |
+| Orange | Fonction active ; son nom apparaît aussi sur l’écran |
+
+En mode réel, la LED peut s’éteindre pendant l’envoi. CueMix ne renvoie pas toujours ses propres écritures : après un envoi réussi, le serveur et le prototype utilisent la valeur demandée comme estimation. On peut donc rappuyer immédiatement. Les événements CueMix suivants corrigent cette valeur. **Une LED orange n’est pas une garantie matérielle que la sortie est coupée.**
+
+### Premier essai réel
+
+1. Retirer les casques et vérifier que le niveau d’écoute est faible. Démarrer le [serveur de la remote-app](#chemin-dune-commande) dans un autre terminal.
+2. Cliquer sur **MOTU réelle**, confirmer et vérifier que MONITORING affiche le niveau attendu. Si le volume est inconnu, la molette reste bloquée.
+3. Appuyer **une fois sur ↓** et vérifier dans CueMix que seule la sortie ciblée baisse de 1 dB. Baisser ensuite le niveau dans CueMix et vérifier que l’écran 3D suit.
+4. Tester MUTE à faible volume et contrôler le niveau avant de rétablir le son. Vérifier MONO sur MONITORING, puis son indisponibilité sur les autres sorties.
+5. Changer de sortie et vérifier qu’aucun réglage n’est écrit. En cas de coupure, contrôler le matériel avant de se reconnecter manuellement. Revenir à **Simulation** pour fermer la connexion.
+
+`npm test` vérifie le relais, les modes et la logique de volume avec des données de test, sans toucher à la carte.
 
 ## Vision
 
@@ -24,16 +65,14 @@ L’arc indique le **réglage de volume**, pas le niveau instantané du signal. 
 
 ## Ce que permet le serveur aujourd’hui
 
-Référence : [code de `motu-828-remote-app` à la révision `82212aa`](https://github.com/edikabe/motu-828-remote-app/tree/82212aa), notamment [`src/command.rs`](https://github.com/edikabe/motu-828-remote-app/blob/82212aa/src/command.rs), [`src/rest.rs`](https://github.com/edikabe/motu-828-remote-app/blob/82212aa/src/rest.rs) et [`src/rest/ws.rs`](https://github.com/edikabe/motu-828-remote-app/blob/82212aa/src/rest/ws.rs).
+Pour MUTE et MONO, utiliser la version de `motu-828-remote-app` qui expose `/ws/modes` (branche de travail `prototype/mute-mono`). Si une ancienne version tourne déjà, l’arrêter et relancer le serveur mis à jour. Sans ce flux, le volume reste utilisable mais les deux voyants sont éteints.
 
-| Sortie | Identifiant API | Volume via serveur | Mute visé | Mono visé |
+| Sortie | Identifiant API | Volume via serveur | MUTE | MONO |
 | --- | --- | --- | --- | --- |
 | MONITORING | `monitors12` | Oui | Oui | Oui |
 | PHONES #1 et #2 | `headphones1`, `headphones2` | Oui | Oui | Non |
 | MAIN OUT 1–2 | `line12` | Oui | Oui | Non |
 | LINE OUT 3–4, 5–6, 7–8, 9–10 | `line34`, `line56`, `line78`, `line910` | Oui | Oui | Non |
-
-**Mute et mono ne sont pas encore exposés par le serveur.** L’application Rust connaît ces commandes, mais il faudra ajouter leur pilotage et la publication de leurs états à l’API, puis vérifier leur effet sur le matériel. Ne pas confondre `monitors12` et `line12` lors des essais.
 
 ### Chemin d’une commande
 
@@ -51,23 +90,24 @@ cargo run -- serve  # avec la configuration CueMix habituelle (MOTU_SERIAL ou MO
 ```
 
 - **Observation** : `ws://127.0.0.1:8280/ws/watch` publie les volumes en dB à la connexion, puis lors des changements. `null` signifie inconnu. Si les canaux divergent, la dernière valeur cohérente peut rester affichée.
-- **Commande** : `ws://127.0.0.1:8280/ws` accepte par exemple `{"id":1,"action":"adjust","output":"monitors12","db":-1}` pour baisser les moniteurs de 1 dB. `adjust` applique une variation entière non nulle ; `set` fixe une cible entière de −100 à 0 dB. La façade affichera −∞ pour la valeur numérique −100 dB, sans la confondre avec MUTE.
+- **Modes** : `ws://127.0.0.1:8280/ws/modes` publie `mute` et `mono` par sortie (`true`, `false` ou `null`). Sur `/ws`, la télécommande envoie des consignes explicites, par exemple `{"id":2,"action":"setMute","output":"headphones1","enabled":true}` ou `{"id":3,"action":"setMono","output":"monitors12","enabled":true}`.
+- **Commande de volume** : `ws://127.0.0.1:8280/ws` accepte par exemple `{"id":1,"action":"adjust","output":"monitors12","db":-1}` pour baisser les moniteurs de 1 dB. `adjust` applique une variation entière non nulle ; `set` fixe une cible entière de −100 à 0 dB. La façade affichera −∞ pour la valeur numérique −100 dB, sans la confondre avec MUTE.
 - **Alternative REST** : `POST /volume/{output}` pour une variation et `PUT /volume/{output}` pour une cible, avec un corps JSON contenant `db`.
 
-Le serveur écoute uniquement sur `127.0.0.1:8280`, sans authentification, et refuse les requêtes avec un en-tête `Origin`. Une page web ne peut donc pas ouvrir directement les WebSockets. Pour le prototype, prévoir un relais limité à la machine locale, qui sert la page, vérifie son origine et transmet uniquement les opérations prévues au serveur. Pour l’ESP32, définir un accès réseau authentifié et protégé avant tout essai Wi-Fi. **Ne pas exposer le port actuel sur le réseau.**
+Le serveur écoute uniquement sur `127.0.0.1:8280`, sans authentification, et refuse les requêtes avec un en-tête `Origin`. Une page web ne peut donc pas ouvrir directement les WebSockets. Le [relais local](server.js) sert la page sur `127.0.0.1:8281`, vérifie l’origine des WebSockets, interdit les écritures sur `/ws/watch` et `/ws/modes` et limite `/ws` à ±1 dB par commande, MUTE sur les huit sorties et MONO sur MONITORING. Pour l’ESP32, définir un accès réseau authentifié et protégé avant tout essai Wi-Fi. **Ne pas exposer le port actuel sur le réseau.**
 
 ### Règles de sécurité communes au prototype et au firmware
 
 - Au démarrage, à la reconnexion et au changement de sortie : lire l’état, ne rien écrire. Afficher `— dB` si le volume est inconnu et bloquer le réglage jusqu’à synchronisation.
-- Associer chaque geste à sa sortie d’origine. Lors d’une rotation rapide, envoyer une variation à la fois, cumuler les crans en attente pour cette sortie et les abandonner si la sélection change.
-- `sent` signifie « envoyé », pas « confirmé par la 828 ». Le volume peut être estimé. Sur `unknown_volume`, ne pas forcer une cible absolue pour contourner le refus. Vérifier les deux canaux dans CueMix.
+- Associer chaque geste à sa sortie d’origine. Lors d’une rotation rapide, envoyer une variation à la fois, cumuler au maximum trois crans en attente pour cette sortie et les abandonner si la sélection change.
+- `sent` signifie « envoyé », pas « confirmé par la 828 ». Le volume, MUTE et MONO peuvent être estimés. Sur `unknown_volume`, ne pas forcer une cible absolue pour contourner le refus. Vérifier les deux canaux dans CueMix.
 - En cas de coupure, signaler la déconnexion, désactiver les commandes et ne pas rejouer les gestes en attente. Un MUTE dont l’état est inconnu ne doit jamais être affiché comme actif.
 - Tester à faible niveau, casques retirés, en commençant par une baisse. Vérifier le niveau réel avant toute hausse ou sortie de mute, notamment sur les casques dont la conversion en dB reste à valider.
 
 ## Feuille de route et critères de validation
 
 - [ ] **1 — Prototype Three.js connecté.** Modéliser une façade manipulable, brancher le relais local et commencer par MONITORING. Valider une baisse de 1 dB sur la vraie 828, puis un changement depuis CueMix visible en 3D. Étendre ensuite la sélection aux huit sorties.
-- [ ] **2 — Validation fonctionnelle et ergonomique.** Compléter l’API de `remote-app` pour MUTE et MONO, puis les intégrer à la façade. Tester chaque sortie, les rotations rapides, un changement de sortie en cours de geste et une coupure du serveur. Retenir une disposition et des dimensions de départ après essai utilisateur.
+- [ ] **2 — Validation fonctionnelle et ergonomique.** Vérifier sur la carte la polarité et l’effet des commandes MUTE et MONO, ainsi que le retour d’état des LED. Tester chaque sortie, les rotations rapides, un changement de sortie en cours de geste et une coupure du serveur. Retenir une disposition et des dimensions de départ après essai utilisateur.
 - [ ] **3 — Composants et conception mécanique.** Choisir et mesurer les composants, établir le budget et le schéma de câblage. Dessiner les pièces en CAO, imprimer une façade d’essai à l’échelle 1:1 et vérifier l’accès aux boutons, la prise en main, les jeux et le montage avant l’impression finale.
 - [ ] **4 — Firmware ESP32.** Préparer l’accès sécurisé au serveur, puis porter les interactions sous **ESP-IDF avec PlatformIO** : lecture de l’encodeur, anti-rebond, affichage, commandes, synchronisation et reconnexion. Rejouer sur banc les mêmes scénarios que dans Three.js.
 - [ ] **5 — Assemblage et essais en studio.** Imprimer les pièces définitives, monter, câbler et flasher la carte. Vérifier chaque commande sur la 828, le redémarrage du serveur, la perte du Wi-Fi et la remise sous tension sans saut de volume. Documenter le montage et les corrections.
