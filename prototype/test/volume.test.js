@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Remote, ids, displayDb } from '../volume.js';
+import { Remote, ids, displayDb, estimatedOutputPercent } from '../volume.js';
 
 test('la simulation garde un volume borné et indépendant par sortie', () => {
   const volume = new Remote();
@@ -133,4 +133,12 @@ test('un refus bloque les crans restants et un état périmé, invalide ou absen
   volume.snapshot({ monitors12: -50 });
   assert.equal(volume.db, -50);
   assert.equal(sent.length, 1);
+});
+
+test('le vumètre estimé applique le volume de sortie à la mesure avant atténuation', () => {
+  assert.equal(estimatedOutputPercent(0, -20), 0);
+  assert.equal(estimatedOutputPercent(85, null), 0);
+  const quiet = estimatedOutputPercent(85, -20);
+  assert.equal(estimatedOutputPercent(85, -26), quiet - 10);
+  assert.equal(estimatedOutputPercent(85, 0), Math.min(100, quiet + 33));
 });

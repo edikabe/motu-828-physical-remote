@@ -1,5 +1,5 @@
 import { createModel, variants } from './model.js';
-import { Remote, ids, outputs, displayDb } from './volume.js';
+import { Remote, ids, outputs, displayDb, estimatedOutputPercent } from './volume.js';
 
 const $ = id => document.getElementById(id);
 let audio = new Remote();
@@ -18,7 +18,7 @@ function updateMeter() {
     const pair = session.meters?.[output];
     const valid = Array.isArray(pair) && pair.length === 2 &&
       pair.every(n => Number.isInteger(n) && n >= 0 && n <= 100);
-    return model.meter(!session.message && valid ? pair : null);
+    return model.meter(!session.message && valid ? pair.map(n => estimatedOutputPercent(n, db)) : null);
   }
   if (!['monitors12', 'headphones1', 'headphones2'].includes(output) || audio.mode('mute')) {
     return model.meter(null);

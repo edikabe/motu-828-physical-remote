@@ -113,3 +113,12 @@ export class Remote {
     this.flush();
   }
 }
+
+// Étalonné au 828 : le flux CueMix mesure avant le volume de sortie, 2 crans bruts par dB (linéaire de +6 à −24 dB).
+// L'ancrage absolu est approximatif (±1 dB) et le serveur quantifie à 0–100, soit ±1,3 dB par pas.
+export function estimatedOutputPercent(percent, db) {
+  if (db == null || percent === 0) return 0;
+  const raw = 254 - percent * 2.54;
+  const dbfs = Math.min(0, 10 - raw / 2) + db;
+  return Math.round(Math.max(0, Math.min(100, (dbfs + 60) / .6)));
+}

@@ -25,7 +25,7 @@ Ouvrir [http://127.0.0.1:8281/prototype/](http://127.0.0.1:8281/prototype/). Le 
 - **MUTE** : couper ou rétablir le son de la sortie sélectionnée, sans toucher à son volume.
 - **MONO** : passer de stéréo à mono et inversement, uniquement sur **MONITORING** (`monitors12`), jamais sur MAIN OUT 1–2 (`line12`).
 
-**Micro-vumètre stéréo** : les deux traits à droite des dB indiquent l’activité gauche/droite de MONITORING ou du casque sélectionné. Animation fictive en simulation ; en mode réel, seules les mesures CueMix animent les barres. Elles restent éteintes sur les sorties ligne, non décodées, et en l’absence de données. Ce n’est pas une mesure calibrée ni une confirmation de MUTE.
+**Micro-vumètre stéréo** : les deux traits à droite des dB indiquent l’activité gauche/droite de MONITORING ou du casque sélectionné. Animation fictive en simulation ; en mode réel, les mesures CueMix, prises avant le volume de sortie, sont corrigées du volume affiché : le niveau est donc **estimé**, pas mesuré après atténuation (échelle −60 à 0 dB, étalonnée à 2 crans bruts par dB sur PHONES #2 ; précision absolue d’environ ±1 dB, plus la quantification du serveur). Elles restent éteintes sur les sorties ligne, non décodées, et en l’absence de données. Ce n’est pas une confirmation de MUTE.
 
 | LED de MUTE ou MONO | Signification |
 | --- | --- |
