@@ -6,6 +6,9 @@ import { ids } from './volume.js';
 
 const host = '127.0.0.1';
 const files = new Map([
+  ['/index.html', '../docs/site/index.html'],
+  ['/project-i18n.js', '../docs/site/project-i18n.js'],
+  ...['3d', 'A', 'B', 'C', 'D', 'rear', 'bottom', 'terminal'].map(n => [`/${n}.webp`, `../docs/site/${n}.webp`]),
   ['/theme.js', '../docs/site/theme.js'],
   ['/language.js', '../docs/site/language.js'],
   ['/prototype/i18n.js', 'i18n.js'],
@@ -84,7 +87,7 @@ export function startServer(port = 8281, upstreamPort = 8280) {
     try {
       const body = await readFile(new URL(file, import.meta.url));
       const type = file.endsWith('.html') ? 'text/html' : file.endsWith('.css') ? 'text/css' : 'text/javascript';
-      res.writeHead(200, { 'Content-Type': file.endsWith('.mp3') ? 'audio/mpeg' : file.endsWith('.woff2') ? 'font/woff2' : `${type}; charset=utf-8` }).end(body);
+      res.writeHead(200, { 'Content-Type': file.endsWith('.mp3') ? 'audio/mpeg' : file.endsWith('.woff2') ? 'font/woff2' : file.endsWith('.webp') ? 'image/webp' : `${type}; charset=utf-8` }).end(body);
     } catch (error) {
       res.writeHead(error.code === 'ENOENT' ? 404 : 500).end();
     }

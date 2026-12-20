@@ -10,6 +10,7 @@ let variant = new URLSearchParams(location.search).get('variant');
 if (!Object.hasOwn(variants, variant)) variant = 'A';
 const localRelay = location.hostname === '127.0.0.1' && location.protocol === 'http:';
 document.querySelector('.modes').hidden = !localRelay;
+if (localRelay) document.querySelector('.identity a').href = '/index.html'; // la page projet est servie par le relais
 $('range').closest('label').hidden = !localRelay;
 const modeKey = 'motu828.mode';
 const outputKey = 'motu828.output';
