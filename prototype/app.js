@@ -253,16 +253,18 @@ window.addEventListener('pageshow', () => {
   else update();
 });
 
-$('range').addEventListener('change', event => {
+$('range').addEventListener('input', event => {
   meterCeiling = Number(event.target.value);
+  $('range-value').textContent = `${meterCeiling} dB`.replace('-', '−');
   remember(rangeKey, meterCeiling);
   updateMeter();
 });
 try {
   const stored = Number(localStorage.getItem(rangeKey));
-  if ([0, -10, -20, -30].includes(stored)) meterCeiling = stored;
+  if (Number.isInteger(stored) && stored >= -30 && stored <= 0) meterCeiling = stored;
 } catch {}
 $('range').value = meterCeiling;
+$('range-value').textContent = `${meterCeiling} dB`.replace('-', '−');
 
 let model;
 try {

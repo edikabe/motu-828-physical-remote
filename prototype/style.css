@@ -14,7 +14,8 @@ button { cursor: pointer; justify-content: center; gap: 8px; padding: 10px 14px;
 button:focus-visible { outline: 3px solid #078f85; outline-offset: 3px; }
 button:hover:not(.hit) { background-color: #0000000a; }
 .range { font-size: 13px; color: #596062; gap: 6px; display: flex; align-items: center; }
-.range select { font: inherit; color: #182121; background: white; border: 0; border-radius: 20px; padding: 7px 10px; }
+.range input { width: 110px; accent-color: #52f5df; }
+.range output { min-width: 44px; font-variant-numeric: tabular-nums; }
 .modes { background: #dce1e1; padding: 4px; border-radius: 30px; box-shadow: inset 0 1px 3px #16252508; }
 .modes button { font-size: 13px; height: 34px; color: #596062; }
 .modes button[aria-pressed=true] { background: white; color: #182121; box-shadow: 0 2px 6px #0001; }
