@@ -41,6 +41,7 @@ Une première série avec de la musique n'était pas exploitable (médianes non 
 
 ## Limites connues
 
+- **Seule PHONES #2 a été calibrée.** Pour l'instant la même formule est appliquée à toutes les sorties qui ont un vumètre (MONITORING, PHONES #1) : choix provisoire, à vérifier plus tard avec une sinusoïde à deux niveaux sur chacune.
 - Ancrage absolu estimé à l'oreille du DAW, environ ±1 dB ; seuls les écarts relatifs sont fiables.
 - `brut = 0` donnerait +10 dBFS, impossible : saturation de l'octet ou ancrage faux. Non vérifié (monter à 0 dBFS réel n'a pas été tenté, trop fort). Le plafond à 0 masque le problème.
 - Quantification de `v` à 0–100 : environ ±1,3 dB par pas. Pour mieux, exposer la valeur brute dans le Rust.
